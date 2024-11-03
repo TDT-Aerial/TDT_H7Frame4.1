@@ -1,0 +1,88 @@
+<html>
+<body>
+<pre>
+<h1>µVision Build Log</h1>
+<h2>Tool Versions:</h2>
+IDE-Version: ¦ÌVision V5.24.2.86
+Copyright (C) 2017 ARM Ltd and ARM Germany GmbH. All rights reserved.
+License Information: Y yjh, TDT, LIC=ATTQ1-CIC4E-12VLE-5QVZS-RT75Q-KP307
+ 
+Tool Versions:
+Toolchain:       MDK-ARM Plus  Version: 5.31.0.0
+Toolchain Path:  D:\Keil_v5\ARM\ARMCLANG\Bin
+C Compiler:      ArmClang.exe V6.14
+Assembler:       Armasm.exe V6.14
+Linker/Locator:  ArmLink.exe V6.14
+Library Manager: ArmAr.exe V6.14
+Hex Converter:   FromElf.exe V6.14
+CPU DLL:         SARMCM3.DLL V5.31.0.0
+Dialog DLL:      DCM.DLL V1.17.3.0
+Target DLL:      Segger\JL2CM3.dll V2.99.38.0
+Dialog DLL:      TCM.DLL V1.46.0.0
+ 
+<h2>Project:</h2>
+D:\360MoveData\Users\yjh\Desktop\×ÀÃæÎÄ¼þ¼Ð\RMUA\TDT-H7Frame-2024\MDK-ARM\TDT_H7Frame.uvprojx
+Project File Date:  10/29/2024
+
+<h2>Output:</h2>
+*** Using Compiler 'V6.14', folder: 'D:\Keil_v5\ARM\ARMCLANG\Bin'
+*** Warning: Using Microlib and C++ file(s) might cause the linker to fail !
+  
+Build target 'TDT_H7Frame'
+../TDT_Frame/Task/src/Board_IMU_Task.cpp(1): warning: In file included from...
+../TDT_Frame/Task/inc\Board_IMU_Task.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(37): warning: In file included from...
+../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+../TDT_Frame/Task/src/Board_IMU_Task.cpp(1): warning: In file included from...
+../TDT_Frame/Task/inc\Board_IMU_Task.h(60): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        file offset_file = file("0:offset.dat");
+                                ^
+2 warnings generated.
+compiling Board_IMU_Task.cpp...
+../TDT_Frame/Task/src/vision_task.cpp(1): warning: In file included from...
+../TDT_Frame/Task/inc\vision_task.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(37): warning: In file included from...
+../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+1 warning generated.
+compiling vision_task.cpp...
+linking...
+Program Size: Code=184704 RO-data=4032 RW-data=396 ZI-data=133052  
+FromELF: creating hex file...
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 3 Warning(s).
+
+<h2>Software Packages used:</h2>
+
+Package Vendor: ARM
+                http://www.keil.com/pack/ARM.CMSIS.5.7.0.pack
+                ARM.CMSIS.5.7.0
+                CMSIS (Cortex Microcontroller Software Interface Standard)
+   * Component: CORE Version: 5.4.0
+
+Package Vendor: Keil
+                https://www.keil.com/pack/Keil.STM32H7xx_DFP.3.1.1.pack
+                Keil.STM32H7xx_DFP.3.1.1
+                STMicroelectronics STM32H7 Series Device Support and Examples
+
+<h2>Collection of Component include folders:</h2>
+  .\RTE\_TDT_H7Frame
+  D:\Users\yjh\AppData\Local\Arm\Packs\ARM\CMSIS\5.7.0\CMSIS\Core\Include
+  D:\Users\yjh\AppData\Local\Arm\Packs\Keil\STM32H7xx_DFP\3.1.1\Drivers\CMSIS\Device\ST\STM32H7xx\Include
+
+<h2>Collection of Component Files used:</h2>
+
+   * Component: ARM::CMSIS:CORE:5.4.0
+      Include file:  CMSIS\Core\Include\tz_context.h
+Build Time Elapsed:  00:00:08
+</pre>
+</body>
+</html>

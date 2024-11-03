@@ -1,0 +1,17 @@
+*** Using Compiler 'V6.14', folder: 'D:\Keil_v5\ARM\ARMCLANG\Bin'
+*** Warning: Using Microlib and C++ file(s) might cause the linker to fail !
+  
+Build target 'TDT_H7Frame'
+../TDT_Frame/Task/src/Chassis_task.cpp(1): warning: In file included from...../TDT_Frame/Task/inc\Chassis_task.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(37): warning: In file included from...../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+1 warning generated.
+compiling Chassis_task.cpp...
+linking...
+Program Size: Code=176688 RO-data=4468 RW-data=400 ZI-data=122984  
+FromELF: creating hex file...
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 1 Warning(s).
+Build Time Elapsed:  00:00:04

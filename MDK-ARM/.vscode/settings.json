@@ -1,0 +1,17 @@
+{
+    "files.associations": {
+        "imu_task.h": "c",
+        "uart_bsp.h": "c",
+        "systimer.h": "c",
+        "istream": "cpp",
+        "ostream": "cpp",
+        "__functional_base": "cpp",
+        "array": "cpp",
+        "locale": "cpp",
+        "memory": "cpp",
+        "tuple": "cpp",
+        "utility": "cpp",
+        "stack": "cpp",
+        "vofa.h": "c"
+    }
+}
