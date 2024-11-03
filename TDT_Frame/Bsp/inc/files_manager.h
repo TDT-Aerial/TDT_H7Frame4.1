@@ -4,7 +4,7 @@
 #include "board.h"
 #include "RTOS_Task.h"
 
-#define FILE_SYSTEM_TASK_SIZE 4096 // 4K
+
 
 void File_Task_Entry(void const *argument);
 

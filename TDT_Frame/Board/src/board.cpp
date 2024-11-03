@@ -14,7 +14,7 @@
 
 board H7_ctrBoard = board();	//实例化主控对象
 
-
+#if UAV_ERR_HANDLER
 RTOS_Task boardErrHandleTask = RTOS_Task(boardErrHandleTask_Entry, osPriorityError,1024);
 
 void boardErrHandleTask_Entry(void const* argument)
@@ -37,10 +37,15 @@ void boardErrHandleTask_Entry(void const* argument)
 	}
 	
 }
+#endif
 
-
+/// @brief Set board Error Code When an Error Occurs
+/// @param err_code 
+/// @return 
 uint8_t board::setBoardErr(uint8_t err_code)
 {
+
+
 	static uint8_t last_code;
 	if (err_code == last_code)
 	{
@@ -49,12 +54,17 @@ uint8_t board::setBoardErr(uint8_t err_code)
 	last_code = err_code;
 	if (err_code != BOARD_OK)
 	{
+#if UAV_ERR_HANDLER
 		if (osMessagePut(H7_ctrBoard.board_err_quene, err_code, 1) == osOK)
 		{
 			return 1;
 		}
+#else
+		return 1;
+#endif
 	}
 	return 0;
+
 }
 /**
  * @brief :一些外设的初始化
@@ -62,15 +72,20 @@ uint8_t board::setBoardErr(uint8_t err_code)
 
 void board::init()
 {
+#if UAV_ERR_HANDLER
 	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
 	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
+#endif
+
 	BSP_Buzzer_Init();				//蜂鸣器初始化
-	//flash_data::flash_init();		//外置flash初始化
 	can_bsp_init();					//CAN初始化
-	//USB_Port_Init();
-	//usart_port_init(100000, &huart5, board_rc.rx_buff, BUFF_SIZE);
 	board_rc.rc_init();
-	//usart_port_init(921600, &huart1, test_u_buf, 16);
+
+	while (this->board_state != BOARD_OK)
+	{
+		osDelay(1);
+	}
+	this->initOk = 1;
 	
 }
 

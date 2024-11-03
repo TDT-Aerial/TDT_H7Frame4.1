@@ -21,7 +21,7 @@ Target DLL:      Segger\JL2CM3.dll V2.99.38.0
 Dialog DLL:      TCM.DLL V1.46.0.0
  
 <h2>Project:</h2>
-D:\360MoveData\Users\yjh\Desktop\桌面文件夹\RMUA\TDT-H7Frame-2024\MDK-ARM\TDT_H7Frame.uvprojx
+d:\360MoveData\Users\yjh\Desktop\桌面文件夹\RMUA\TDT-H7Frame-2024\MDK-ARM\TDT_H7Frame.uvprojx
 Project File Date:  10/29/2024
 
 <h2>Output:</h2>
@@ -29,8 +29,7 @@ Project File Date:  10/29/2024
 *** Warning: Using Microlib and C++ file(s) might cause the linker to fail !
   
 Build target 'TDT_H7Frame'
-../TDT_Frame/Task/src/Board_IMU_Task.cpp(1): warning: In file included from...
-../TDT_Frame/Task/inc\Board_IMU_Task.h(4): warning: In file included from...
+../TDT_Frame/Board/src/board.cpp(8): warning: In file included from...
 ../TDT_Frame/Board/inc\board.h(37): warning: In file included from...
 ../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
 typedef __packed struct BMI088_RAW_DATA
@@ -38,27 +37,12 @@ typedef __packed struct BMI088_RAW_DATA
 ../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
     #define __packed  __attribute__((packed))
                                      ^
-../TDT_Frame/Task/src/Board_IMU_Task.cpp(1): warning: In file included from...
-../TDT_Frame/Task/inc\Board_IMU_Task.h(60): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
-        file offset_file = file("0:offset.dat");
-                                ^
-2 warnings generated.
-compiling Board_IMU_Task.cpp...
-../TDT_Frame/Task/src/vision_task.cpp(1): warning: In file included from...
-../TDT_Frame/Task/inc\vision_task.h(4): warning: In file included from...
-../TDT_Frame/Board/inc\board.h(37): warning: In file included from...
-../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
-typedef __packed struct BMI088_RAW_DATA
-        ^
-../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
-    #define __packed  __attribute__((packed))
-                                     ^
-1 warning generated.
-compiling vision_task.cpp...
-linking...
-Program Size: Code=184704 RO-data=4032 RW-data=396 ZI-data=133052  
-FromELF: creating hex file...
-"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 3 Warning(s).
+../TDT_Frame/Board/src/board.cpp(60): error: non-void function does not return a value [-Werror,-Wreturn-type]
+}
+^
+1 warning and 1 error generated.
+compiling board.cpp...
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 1 Error(s), 1 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -82,7 +66,8 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE:5.4.0
       Include file:  CMSIS\Core\Include\tz_context.h
-Build Time Elapsed:  00:00:08
+Target not created.
+Build Time Elapsed:  00:00:04
 </pre>
 </body>
 </html>

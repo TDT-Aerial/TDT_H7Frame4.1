@@ -8,7 +8,7 @@
 //#include "MahonyAHRS.h"
 //#include "frame_can.h"
 //#include "sbus.h"
-#define TEST_TASK_SIZE 512
+
 void test_task_callback(void const* argument);
 
 class testTask : public RTOS_Task

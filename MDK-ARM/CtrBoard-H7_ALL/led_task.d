@@ -100,4 +100,5 @@ ctrboard-h7_all/led_task.o: ..\TDT_Frame\Task\src\led_task.cpp \
   ..\Bsp\inc\sysTimer.h ..\vofa+\vofa.h \
   ..\TDT_Frame\Task\inc\RTOS_Task.h ..\TDT_Frame\Device\inc\motor.h \
   ..\TDT_Frame\Alg\inc\pid.h ..\TDT_Frame\Alg\inc\my_math.h \
-  ..\TDT_Frame\Alg\inc\can_calculate.h ..\TDT_Frame\Bsp\inc\frame_can.h
+  ..\TDT_Frame\Alg\inc\can_calculate.h ..\TDT_Frame\Bsp\inc\frame_can.h \
+  ..\TDT_Frame\Bsp\inc\sbus.h ..\TDT_Frame\Task\inc\RTOS_Task.h

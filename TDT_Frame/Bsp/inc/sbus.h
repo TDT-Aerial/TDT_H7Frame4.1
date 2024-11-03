@@ -4,29 +4,15 @@
 #include "board.h"
 #include "RTOS_Task.h"
 
-
-//SBUS
-#define SBUS_HEAD 0X0F
-#define SBUS_END 0X00
-#define BUFF_SIZE 25
-#define SBUS_JOY_SWA_CH 5 - 1
-#define SBUS_JOY_SWB_CH 6 - 1
-#define SBUS_JOY_SWC_CH 7 - 1
-#define SBUS_JOY_SWD_CH 8 - 1
-#define SBUS_VRA_CH 5 - 1
-#define SBUS_VRB_CH 10 - 1
-#define SBUS_MID_DOWN_THREHOLD 600
-#define SBUS_MID_UP_THREHOLD 1400
-#define SBUS_JOY
-void RC_HandleTask(const void* agument);
+void RC_HandleTask(const void *agument);
 
 class RC : public RTOS_Task
 {
+private:
+	inline float my_deathzoom_sbus(float xx, float zoom = SBUS_DEATH_ZOOM);
+
 public:
-
-
-
-	static uint8_t rx_buff[BUFF_SIZE];	//SBUS接收缓存区
+	static uint8_t rx_buff[BUFF_SIZE]; // SBUS接收缓存区
 
 	typedef enum
 	{
@@ -49,7 +35,14 @@ public:
 		{
 			int16_t ch[13];
 		} rc;
-
+		struct
+		{
+			int16_t ele;
+			int16_t ail;
+			int16_t thr;
+			int16_t rud;
+		} main_channels;
+		// datas in sbus mode
 		struct
 		{
 			/* STICK VALUE */
@@ -65,7 +58,7 @@ public:
 			uint16_t a;
 			uint16_t b;
 		} sbus_var;
-
+		// datas in dbus mode
 		union
 		{
 			uint16_t keyValue;
@@ -105,16 +98,16 @@ public:
 	remoter_t remoter;
 
 	uint32_t sbus_task_buf[512];
-//RC() : RTOS_Task(RC_HandleTask, osPriorityHigh, 512,  sbus_task_buf) 
-	RC() : RTOS_Task(RC_HandleTask, osPriorityHigh, 512) 
-	{
-		
-	};
+	// RC() : RTOS_Task(RC_HandleTask, osPriorityHigh, 512,  sbus_task_buf)
+	RC() : RTOS_Task(RC_HandleTask, osPriorityHigh, SBUS_TASK_BUF_SIZE) {
+
+		   };
 
 public:
 	void rc_init();
 	void dbus_frame_parse(remoter_t *remoter, uint8_t *buf);
 	void sbus_frame_parse(remoter_t *remoter, uint8_t *buf);
+	void remoter_online_check();
 };
 
 extern RC board_rc;

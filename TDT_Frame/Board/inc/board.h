@@ -48,12 +48,7 @@ extern "C"
 }
 #endif	
 
-/*C++框架代码*/
-//#include "RTOS_Task.h"
-//#include "flash_var.h"
-//#include "MahonyAHRS.h"
-//#include "frame_can.h"
-//#include "sbus.h"
+
 
 /*****主控级错误代码*****/
 #define BOARD_OK 0
@@ -77,12 +72,54 @@ extern "C"
 #define BOARD_FLASH_ERASE						0x08
 #define BOARD_FS_INIT							0x0F
 
+//Size of Each RTOS Task
+//FRAME TASKS
+#define LED_TASK_BUF_SIZE						256
+#define SBUS_TASK_BUF_SIZE 						512
+#define SERIAL_PORT_TASK_SIZE 					128
+#define IMU_TASK_SIZE 							1024			
+#define FILE_SYSTEM_TASK_SIZE 					4096 // 4K
+//CUSTOM TASKS
+#define TEST_TASK_SIZE 							512
+#define CHASSIS_TASK_SIZE 						2048
+#define UAV_TASK_BUFF_SIZE 						512
+
+
+//REMOTER SETTINGS
+//CHANNEL SETTIONS FOR SBUS REMOTERS
+#define UAV_SBUS_THR_CH 3-1
+#define UAV_SBUS_AIL_CH 1-1
+#define UAV_SBUS_ELE_CH 2-1
+#define UAV_SBUS_RUB_CH 4-1
+//CHANNEL SETTINGS FOR DBUS REMOTERS
+#define UAV_DBUS_THR_CH 3-1
+#define UAV_DBUS_AIL_CH 1-1
+#define UAV_DBUS_ELE_CH 2-1
+#define UAV_DBUS_RUB_CH 4-1
+//CHANNEL SETTINGS FOR OTHER REMOTERS
 #define UAV_THR_CH 3-1
 #define UAV_AIL_CH 1-1
 #define UAV_ELE_CH 2-1
 #define UAV_RUB_CH 4-1
-
-//主控任务、模块开关
+//MASS SETTINGS FOR REMOTERS
+#define SBUS_HEAD 0X0F
+#define SBUS_END 0X00
+#define SBUS_MID_VALUE 1024
+#define BUFF_SIZE 25
+#define SBUS_JOY_SWA_CH 5 - 1
+#define SBUS_JOY_SWB_CH 6 - 1
+#define SBUS_JOY_SWC_CH 7 - 1
+#define SBUS_JOY_SWD_CH 8 - 1
+#define SBUS_VRA_CH 5 - 1
+#define SBUS_VRB_CH 10 - 1
+#define SBUS_MID_DOWN_THREHOLD 600
+#define SBUS_MID_UP_THREHOLD 1400
+#define SBUS_JOY
+#define SBUS_WHEEL_CH 
+#define SBUS_DEATH_ZOOM 5
+#define SBUS_OUTTIME_THREHOLD 100000//us
+//SWITCH FOR MOUDLES
+#define UAV_ERR_HANDLER 0
 #define UAV_CHASSIS_IF 1 //use the normal chassis mode
 #define UAV_QUAD_IF 0       //if use quad mode
 #define MICO_FLOW_IF 1
@@ -119,7 +156,10 @@ public:
 	uint8_t board_state;		//主控状态
 	uint8_t force_reboot;		//强行重启
 	uint8_t deforceFlag = 1;		//脱力标识符	0上力/1脱力
+	uint8_t initOk = 0;
 	uint64_t sysTickTime;
+
+
 	board(){};
 	void init();
 	void suspendAllTasks();

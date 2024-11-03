@@ -4,6 +4,7 @@
  * @author :杨沛璠
  * @note History:
  * 		25.05.02 首次完成
+ * @note :因为已经采用FATFS文件操纵系统，所以该文件废用
 */
 #include "flash_var.h"
 

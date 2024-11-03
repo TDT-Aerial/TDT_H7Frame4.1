@@ -11,7 +11,7 @@
 #include "MicoFlow.h"
 
 
-#define UAV_TASK_BUFF_SIZE 512
+
 #define HIGH_THR 2000
 #define LOW_THR 1049
 #define UAV_START_WITH_CALI 0

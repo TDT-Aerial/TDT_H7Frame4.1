@@ -26,7 +26,9 @@
 #define KI          50.f
 #define KD          10.f
 #define MAX_OUT     500
-#define IMU_TASK_SIZE 1024
+
+
+
 class imu_calc : public RTOS_Task
 {
 public:
@@ -37,7 +39,7 @@ public:
         float acc[3] = {0.0f};
         float imuQuat[4] = {1,0,0,0};
         float imuAngle[3] = {0.0f};  
-		float yaw_overRound;
+		float yaw_overRound;	//
 		float yaw_round;
 		float last_yaw;
     }IMU_Data;

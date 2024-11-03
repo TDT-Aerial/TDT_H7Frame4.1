@@ -1,10 +1,7 @@
 #include "sbus.h"
 
-uint8_t RC::rx_buff[BUFF_SIZE] = {0};
+uint8_t RC::rx_buff[BUFF_SIZE] = {0};	//the buff of data recieved for the remoter
 RC board_rc = RC();
-
-
-
 
 void RC_HandleTask(const void* agument)
 {
@@ -14,13 +11,17 @@ void RC_HandleTask(const void* agument)
 		USART_Port_Wait(U5ID_IN_FEATURE_LIST);
 		board_rc.sbus_frame_parse(&board_rc.remoter, RC::rx_buff);
 		
-		osDelay(1);
+		//osDelay(1);
 	}
 }
 
 
-//死区算法
-inline float my_deathzoom_sbus(float xx, float zoom)
+
+/// @brief Deadzone Algorithm for Eliminating Joystick Noise in Remote Controls
+/// @param xx the value to be handled
+/// @param zoom death zoom threshold
+/// @return the value after handled
+inline float RC::my_deathzoom_sbus(float xx, float zoom)
 {
 	if (xx > 0)
 	{
@@ -38,6 +39,11 @@ inline float my_deathzoom_sbus(float xx, float zoom)
 	}
 	return (xx);
 }
+
+
+/// @brief Convert Remote Control Channel Values to Switch Gears
+/// @param ch the value of the channel
+/// @return the gear fo the switch
 inline RC::SWPos ch_to_pos(uint16_t ch)
 {
 	if (ch == 0)
@@ -55,6 +61,9 @@ inline RC::SWPos ch_to_pos(uint16_t ch)
 	return RC::Mid;
 }
 
+/// @brief Process Serial Data Under the DBUS Protocol
+/// @param remoter the handle of the remoter
+/// @param buf the data recieved by the serial port
 void RC::dbus_frame_parse(remoter_t *remoter, uint8_t *buf)
 {
 	remoter->rc.ch[0] = my_deathzoom_sbus(((buf[0] | (buf[1] << 8)) & 0x07ff)-1024,5); //Channel 0
@@ -65,34 +74,53 @@ void RC::dbus_frame_parse(remoter_t *remoter, uint8_t *buf)
 	remoter->rc.ch[5] = ((buf[5] >> 4) & 0x0003); //Switch right
 	remoter->rc.ch[11] = -1*my_deathzoom_sbus(((buf[16] | (buf[17] << 8)) & 0x07ff)-1024,5); //Channel 11
 
-	/***??X?***/
+
 	remoter->rc.ch[6] = ((buf[6]) | (buf[7] << 8)); //x
-	/***??Y?***/
 	remoter->rc.ch[7] = -((buf[8]) | (buf[9] << 8)); //y
-	/***??Z?***/
 	remoter->rc.ch[12] = ((buf[10]) | (buf[11] << 8)); //z
-	/***????***/
 	remoter->rc.ch[8] = buf[12];
 	remoter->left_jump = remoter->rc.ch[8];
-	/***????***/
 	remoter->rc.ch[9] = buf[13];
 	remoter->Right_jump = remoter->rc.ch[9];
-	/***????***/
-	remoter->wheelCode += remoter->rc.ch[12];//???????????,????10???,???,??
+	remoter->wheelCode += remoter->rc.ch[12];
 
-	/***???***/
 	remoter->rc.ch[10] = buf[14] | (buf[15] << 8);
 
 	remoter->dbus_joy.SW1 = (SWPos)remoter->rc.ch[4];
 	remoter->dbus_joy.SW2 = (SWPos)remoter->rc.ch[5];
+
+	remoter->main_channels.ail = remoter->rc.ch[UAV_DBUS_AIL_CH];
+	remoter->main_channels.ele = remoter->rc.ch[UAV_DBUS_ELE_CH];
+	remoter->main_channels.rud = remoter->rc.ch[UAV_DBUS_RUB_CH];
+	remoter->main_channels.thr = remoter->rc.ch[UAV_DBUS_THR_CH];
+
+	if (remoter->online)
+	{
+		if (this->remoter.dbus_joy.SW2 == Down)
+		{
+			H7_ctrBoard.deforceFlag = 0;
+		}
+		else
+		{
+			H7_ctrBoard.deforceFlag = 1;
+		}
+	}
 }
 
 
+/// @brief start the port of the serial
 void RC::rc_init()
 {
 	usart_port_init(100000, &huart5, rx_buff, BUFF_SIZE);
 	
 }
+
+
+
+/// @brief Process Serial Data Under the SBUS Protocol
+/// @param remoter the handle of the remoter
+/// @param buf the data recieved by the serial port
+/// @note :this function will switch to the @dbus_frame_parse function after checking the data
 void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
 {
     if ((buf[0] != SBUS_HEAD) || (buf[24] != SBUS_END))
@@ -102,15 +130,8 @@ void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
         return;
 	}
 	remoter->ctrlMod = sbus;
-    if (buf[23] == 0x0C)
+    if (remoter->online)
 	{
-        remoter->online = 0;
-		H7_ctrBoard.deforceFlag = 1;
-		
-	}
-    else
-	{
-        remoter->online = 1;
 		if (this->remoter.sbus_joy.SWA == Down)
 		{
 			H7_ctrBoard.deforceFlag = 0;
@@ -131,6 +152,11 @@ void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
     remoter->rc.ch[7] = ((buf[10] >> 5 | buf[11] << 3) & 0x07FF);
     remoter->rc.ch[8] = ((buf[12] | buf[13] << 8) & 0x07FF);
     remoter->rc.ch[9] = ((buf[13] >> 3 | buf[14] << 5) & 0x07FF);
+
+	remoter->main_channels.ail = my_deathzoom_sbus(remoter->rc.ch[UAV_SBUS_AIL_CH] - SBUS_MID_VALUE);
+	remoter->main_channels.ele = my_deathzoom_sbus(remoter->rc.ch[UAV_SBUS_ELE_CH] - SBUS_MID_VALUE);
+	remoter->main_channels.rud = my_deathzoom_sbus(remoter->rc.ch[UAV_SBUS_RUB_CH] - SBUS_MID_VALUE);
+	remoter->main_channels.thr = my_deathzoom_sbus(remoter->rc.ch[UAV_SBUS_THR_CH] - SBUS_MID_VALUE);
 	
 	remoter->sbus_joy.SWA = ch_to_pos(remoter->rc.ch[SBUS_JOY_SWA_CH]); 
 	remoter->sbus_joy.SWB = ch_to_pos(remoter->rc.ch[SBUS_JOY_SWB_CH]); 
@@ -143,3 +169,16 @@ void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
 
 
 
+/// @brief check whether the remoter is online
+void RC::remoter_online_check()
+{
+	if (sysTimer_getTimeUs() - usart_features_list[U5ID_IN_FEATURE_LIST].time_stamp > SBUS_OUTTIME_THREHOLD)
+	{
+		this->remoter.online = 0;
+		H7_ctrBoard.deforceFlag = 1;
+	}
+	else
+	{
+		this->remoter.online = 1;
+	}
+}

@@ -1,14 +1,12 @@
 #include "user_lib.h"
 
-
 /**
-  * @brief          斜波函数初始化
-  * @author         RM
-  * @param[in]      斜波函数结构体
-  * @param[in]      间隔的时间，单位 s
-  * @param[in]      最大值
-  * @param[in]      最小值
-  * @retval         返回空
+  * @brief          Ramp function initialization
+  * @param[in]      Ramp function structure
+  * @param[in]      Time interval in seconds
+  * @param[in]      Maximum value
+  * @param[in]      Minimum value
+  * @retval         None
   */
 void ramp_init(ramp_function_source_t *ramp_source_type, float frame_period, float max, float min)
 {
@@ -20,12 +18,10 @@ void ramp_init(ramp_function_source_t *ramp_source_type, float frame_period, flo
 }
 
 /**
-  * @brief          斜波函数计算，根据输入的值进行叠加， 输入单位为 /s 即一秒后增加输入的值
-  * @author         RM
-  * @param[in]      斜波函数结构体
-  * @param[in]      输入值
-  * @param[in]      滤波参数
-  * @retval         返回空
+  * @brief          Ramp function calculation, accumulates based on input value. Input is in units of /s, i.e., the value increases after one second.
+  * @param[in]      Ramp function structure
+  * @param[in]      Input value
+  * @retval         None
   */
 void ramp_calc(ramp_function_source_t *ramp_source_type, float input)
 {
@@ -40,13 +36,13 @@ void ramp_calc(ramp_function_source_t *ramp_source_type, float input)
         ramp_source_type->out = ramp_source_type->min_value;
     }
 }
+
 /**
-  * @brief          一阶低通滤波初始化
-  * @author         RM
-  * @param[in]      一阶低通滤波结构体
-  * @param[in]      间隔的时间，单位 s
-  * @param[in]      滤波参数
-  * @retval         返回空
+  * @brief          First-order low-pass filter initialization
+  * @param[in]      First-order low-pass filter structure
+  * @param[in]      Time interval in seconds
+  * @param[in]      Filter parameter
+  * @retval         None
   */
 void first_order_filter_init(first_order_filter_type_t *first_order_filter_type, float frame_period, const float num[1])
 {
@@ -57,11 +53,10 @@ void first_order_filter_init(first_order_filter_type_t *first_order_filter_type,
 }
 
 /**
-  * @brief          一阶低通滤波计算
-  * @author         RM
-  * @param[in]      一阶低通滤波结构体
-  * @param[in]      间隔的时间，单位 s
-  * @retval         返回空
+  * @brief          First-order low-pass filter calculation
+  * @param[in]      First-order low-pass filter structure
+  * @param[in]      Input value
+  * @retval         None
   */
 void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type, float input)
 {
@@ -70,7 +65,7 @@ void first_order_filter_cali(first_order_filter_type_t *first_order_filter_type,
         first_order_filter_type->num[0] / (first_order_filter_type->num[0] + first_order_filter_type->frame_period) * first_order_filter_type->out + first_order_filter_type->frame_period / (first_order_filter_type->num[0] + first_order_filter_type->frame_period) * first_order_filter_type->input;
 }
 
-//绝对限制
+// Absolute limit
 void abs_limit(float *num, float Limit)
 {
     if (*num > Limit)
@@ -83,7 +78,7 @@ void abs_limit(float *num, float Limit)
     }
 }
 
-//判断符号位
+// Sign check
 float sign(float value)
 {
     if (value >= 0.0f)
@@ -96,7 +91,7 @@ float sign(float value)
     }
 }
 
-//浮点死区
+// Float dead zone
 float float_deadline(float Value, float minValue, float maxValue)
 {
     if (Value < maxValue && Value > minValue)
@@ -106,7 +101,7 @@ float float_deadline(float Value, float minValue, float maxValue)
     return Value;
 }
 
-//int26死区
+// Int16 dead zone
 int16_t int16_deadline(int16_t Value, int16_t minValue, int16_t maxValue)
 {
     if (Value < maxValue && Value > minValue)
@@ -116,7 +111,7 @@ int16_t int16_deadline(int16_t Value, int16_t minValue, int16_t maxValue)
     return Value;
 }
 
-//限幅函数
+// Constrain function for float
 float float_constrain(float Value, float minValue, float maxValue)
 {
     if (Value < minValue)
@@ -127,7 +122,7 @@ float float_constrain(float Value, float minValue, float maxValue)
         return Value;
 }
 
-//限幅函数
+// Constrain function for int16
 int16_t int16_constrain(int16_t Value, int16_t minValue, int16_t maxValue)
 {
     if (Value < minValue)
@@ -138,7 +133,7 @@ int16_t int16_constrain(int16_t Value, int16_t minValue, int16_t maxValue)
         return Value;
 }
 
-//循环限幅函数
+// Loop constrain function
 float loop_float_constrain(float Input, float minValue, float maxValue)
 {
     if (maxValue < minValue)
@@ -165,9 +160,9 @@ float loop_float_constrain(float Input, float minValue, float maxValue)
     return Input;
 }
 
-//弧度格式化为-PI~PI
+// Format radians to -PI~PI
 
-//角度格式化为-180~180
+// Format angle to -180~180
 float theta_format(float Ang)
 {
     return loop_float_constrain(Ang, -180.0f, 180.0f);

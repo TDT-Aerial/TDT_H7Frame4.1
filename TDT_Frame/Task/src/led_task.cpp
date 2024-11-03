@@ -1,5 +1,7 @@
 #include "led_task.h"
 #include "motor.h"
+#include "sbus.h"
+
 
 RGB_Led board_led = RGB_Led();
 
@@ -67,6 +69,8 @@ void RGB_Led::LedTask_Entry(void const *argument)
 	/* Infinite loop */
 	for (;;)
 	{
+		board_rc.remoter_online_check();
+
 		H7_ctrBoard.sysTickTime = sysTimer_getTimeUs();
 		Motor::sendCanMsg();
 
@@ -116,11 +120,8 @@ void RGB_Led::LedTask_Entry(void const *argument)
 	}
 }
 
-RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, 256, static_task)
+RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF_SIZE, static_task)
 {
-
-	//	osThreadStaticDef(LedTask, this->LedTask_Entry, osPriorityNormal, 0, 256, LedTaskBuffer, &LedTaskControlBlock);
-	//	LedTaskHandle = osThreadCreate(osThread(LedTask), NULL);
 
 	rgbColor = main_color;
 	ledWorkState = breath_twinkle;

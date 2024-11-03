@@ -10,7 +10,7 @@
 
 
 
-#define CHASSIS_TASK_SIZE 2048
+
 #define CHASSIS_WHEEL_R (float)0.0375
 #define CHASSIS_RX		(float)0.129
 #define CHASSIS_RY      (float)0.198
@@ -102,7 +102,7 @@ public:
 	void lift_get();
 	Lift_Mode lift_mod = idel;
 	//uint8_t lift_finished_if = 1;
-	file get_hgt = file("get_hgt");
+	file get_hgt = file("0:get_hgt");
 	float get_height = 0;
 	Chassis_Mode chassisMod;
 	Chassis();

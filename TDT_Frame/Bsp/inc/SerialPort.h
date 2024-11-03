@@ -31,7 +31,7 @@ public:
     SerialPort_Config Port_config;
 
 public:
-    SerialPort(SerialPort_Config Port_config_, os_pthread SerialPort_callback, uint16_t size = 128) : Port_config(Port_config_), RTOS_Task(SerialPort_callback, osPriorityAboveNormal, size)
+    SerialPort(SerialPort_Config Port_config_, os_pthread SerialPort_callback, uint16_t size = SERIAL_PORT_TASK_SIZE) : Port_config(Port_config_), RTOS_Task(SerialPort_callback, osPriorityAboveNormal, size)
     {
         serialPort_uartId = huart_ptr_to_id(Port_config.huartx);
     };

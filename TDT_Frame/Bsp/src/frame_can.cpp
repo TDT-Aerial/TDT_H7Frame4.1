@@ -15,16 +15,19 @@ canRxMsg canRxMsg1;
 canRxMsg canRxMsg2;
 canRxMsg canRxMsg3;
 
+/// @brief can send msg
+/// @param data data array to be send
+/// @param hfdcan handle of the can
+/// @param id can id
 void canTx(uint8_t data[8], FDCAN_HandleTypeDef *hfdcan, uint32_t id)
 {
-	//taskENTER_CRITICAL();
+
 	fdcanx_send_data(hfdcan, id, data, 8);
-	//taskEXIT_CRITICAL();
-}
+}	
 
 void canTx(float *data,FDCAN_HandleTypeDef *hfdcan, uint32_t id)
 {
-	//taskENTER_CRITICAL();
+	
 	static uint8_t Data[8];
 	Data[0] = (uint8_t)((int16_t)*data >> 8);
 	Data[1] = (uint8_t)(*data);
@@ -34,12 +37,9 @@ void canTx(float *data,FDCAN_HandleTypeDef *hfdcan, uint32_t id)
 	Data[5] = (uint8_t)(*(data + 2));
 	Data[6] = (uint8_t)((int16_t) * (data + 3) >> 8);
 	Data[7] = (uint8_t)(*(data + 3));
-//	for (uint8_t i = 0; i < 8; i++)
-//	{
-//		Data[i] = 0;
-//	}
+
 	fdcanx_send_data(hfdcan, id, Data, 8);
-	//taskEXIT_CRITICAL();
+	
 	
 }
 
@@ -50,7 +50,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
   {
 		if(hfdcan == &hfdcan1)
 		{
-			//fdcan1_rx_callback();
+			
 			if(HAL_FDCAN_GetRxMessage(hfdcan,FDCAN_RX_FIFO0, &canRxMsg1.fdcan_RxHeader, canRxMsg1.data)!=HAL_OK)
 			{
 				H7_ctrBoard.board_state_err = BOARD_CAN_RX_ERROR;
@@ -71,7 +71,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			{
 				Can2.Motor_Information_Calculate(Can_2, &canRxMsg2);
 			}
-			//fdcan2_rx_callback();
+			
 		}
 		if(hfdcan == &hfdcan3)
 		{
@@ -82,7 +82,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			else
 			{
 			}
-			//fdcan3_rx_callback();
+			
 		}
 	}
 }
