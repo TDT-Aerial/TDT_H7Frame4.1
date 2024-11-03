@@ -1,0 +1,106 @@
+/**
+ * @brief :主控
+ * @note :用于实例化主控本体，作为最核心的类，表示主控所有状态
+ * 各种任务/外设 -->>主控类 -->>led_task
+ * @anchor :杨沛璠
+ * @date :2024.07.17
+*/
+#include "board.h"
+#include "RTOS_Task.h"
+#include "flash_var.h"
+//#include "MahonyAHRS.h"
+#include "frame_can.h"
+#include "sbus.h"
+
+board H7_ctrBoard = board();	//实例化主控对象
+
+
+RTOS_Task boardErrHandleTask = RTOS_Task(boardErrHandleTask_Entry, osPriorityError,1024);
+
+void boardErrHandleTask_Entry(void const* argument)
+{
+	
+	//osMessageQDef(board_err_quene_t, 16, uint8_t);
+	
+	uint32_t quene_length;
+	for (;;)
+	{
+		osEvent err_QueneEvent;		
+		err_QueneEvent = osMessageGet(H7_ctrBoard.board_err_quene, 100);
+		if (err_QueneEvent.status == osEventMessage)
+		{			
+			H7_ctrBoard.board_state_err = err_QueneEvent.value.v;
+		}
+		
+
+		osDelay(1);
+	}
+	
+}
+
+
+uint8_t board::setBoardErr(uint8_t err_code)
+{
+	static uint8_t last_code;
+	if (err_code == last_code)
+	{
+		return 0;
+	}
+	last_code = err_code;
+	if (err_code != BOARD_OK)
+	{
+		if (osMessagePut(H7_ctrBoard.board_err_quene, err_code, 1) == osOK)
+		{
+			return 1;
+		}
+	}
+	return 0;
+}
+/**
+ * @brief :一些外设的初始化
+*/
+
+void board::init()
+{
+	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
+	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
+	BSP_Buzzer_Init();				//蜂鸣器初始化
+	//flash_data::flash_init();		//外置flash初始化
+	can_bsp_init();					//CAN初始化
+	//USB_Port_Init();
+	//usart_port_init(100000, &huart5, board_rc.rx_buff, BUFF_SIZE);
+	board_rc.rc_init();
+	//usart_port_init(921600, &huart1, test_u_buf, 16);
+	
+}
+
+
+/**
+ * @brief :挂起所有任务
+ * 
+*/
+void board::suspendAllTasks()
+{
+	osThreadSuspendAll();
+}
+
+
+/**
+ * @brief :恢复所有任务运行
+*/
+void board::resumeAllTasks()
+{
+	osThreadResumeAll();
+}
+
+
+/**
+ * @brief :获取计时
+ * @note :单位us
+*/
+uint64_t Cycle::get_Cycle()
+{
+	uint64_t last_tim = this->last_cycle_tim;
+	this->last_cycle_tim = sysTimer_getTimeUs();
+	return this->last_cycle_tim - last_tim;
+}
