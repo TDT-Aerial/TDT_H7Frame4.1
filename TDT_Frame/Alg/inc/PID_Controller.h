@@ -24,8 +24,9 @@ public:
 	float ki_out;
 	float kd_out;
 
+	PID_Ctrl(){};
 	PID_Ctrl(float kp_, float ki_, float kd_, float i_max_, float result_max_, float *fd_value_ptr);
-	void reset();
+	void reset() override;
 	void factor_set(float kp_, float ki_, float kd_, float i_max_, float result_max_);
 	void factor_set(float kp_, float ki_, float kd_);
 	

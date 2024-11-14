@@ -120,9 +120,13 @@ extern "C"
 #define SBUS_OUTTIME_THREHOLD 100000//us
 //SWITCH FOR MOUDLES
 #define UAV_ERR_HANDLER 0
-#define UAV_CHASSIS_IF 1 //use the normal chassis mode
+#define UAV_CHASSIS_IF 0 //use the normal chassis mode
 #define UAV_QUAD_IF 0       //if use quad mode
 #define MICO_FLOW_IF 1
+
+//CAN MOTORS
+#define MOTOR_OFFLINE_THRESHOLD 10000//us
+
 
 #define LIMIT_MIN_MAX(x,min,max) (x) = (((x)<=(min))?(min):(((x)>=(max))?(max):(x)))
 

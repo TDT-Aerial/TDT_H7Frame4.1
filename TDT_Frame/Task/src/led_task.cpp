@@ -1,7 +1,7 @@
 #include "led_task.h"
 #include "motor.h"
 #include "sbus.h"
-
+#include "CAN_Motor.h"
 
 RGB_Led board_led = RGB_Led();
 
@@ -59,6 +59,10 @@ void RGB_Led::breath_twinkle_mod()
 	WS2812_Ctrl(tmp_color.R, tmp_color.G, tmp_color.B);
 }
 
+// float test_current = 0;
+// extern DJI_Motor *motor1;
+/// @brief call back of the led task
+/// @param argument 
 void RGB_Led::LedTask_Entry(void const *argument)
 {
 
@@ -69,10 +73,12 @@ void RGB_Led::LedTask_Entry(void const *argument)
 	/* Infinite loop */
 	for (;;)
 	{
+		//motor1->setCurrent(test_current);
 		board_rc.remoter_online_check();
 
 		H7_ctrBoard.sysTickTime = sysTimer_getTimeUs();
-		Motor::sendCanMsg();
+		//Motor::sendCanMsg();
+		CAN_Motor::motorUpdate();
 
 		while (H7_ctrBoard.force_reboot);	//reboot the board when asked
 		board_led.led_runtim += 2;

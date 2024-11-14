@@ -15,6 +15,8 @@ History:
 #include "pid.h"
 #include "can_calculate.h"
 #include <stdint.h>
+#include "HashTable.h"
+
 
 /**
  * @addtogroup TDT_Motor
@@ -173,6 +175,7 @@ private:
 	void (*otherMotorFunction)(float, Motor *);
 
 	static float canBuff[2][8]; ///<电机CAN信息缓冲区
+	
 };
 
 ///结构体：电机列表，用于通过CAN口和ID检索（轮询）所有电机

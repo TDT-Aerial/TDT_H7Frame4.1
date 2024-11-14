@@ -2,7 +2,7 @@
 #include "can_calculate.h"
 #include "motor.h"
 #include "task.h"
-
+#include "CAN_Msg.h"
 
 Can Can1;
 Can Can2;
@@ -57,6 +57,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			}
 			else
 			{
+				CAN_RxMsg::CAN_Msg_Handler(canRxMsg1.fdcan_RxHeader.Identifier, CAN1, canRxMsg1.data);
 				Can1.Motor_Information_Calculate(Can_1, &canRxMsg1);
 			}
 
@@ -69,6 +70,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			}
 			else
 			{
+				CAN_RxMsg::CAN_Msg_Handler(canRxMsg2.fdcan_RxHeader.Identifier, CAN2, canRxMsg2.data);
 				Can2.Motor_Information_Calculate(Can_2, &canRxMsg2);
 			}
 			
@@ -81,6 +83,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 			}
 			else
 			{
+				CAN_RxMsg::CAN_Msg_Handler(canRxMsg3.fdcan_RxHeader.Identifier, CAN3, canRxMsg3.data);
 			}
 			
 		}

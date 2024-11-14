@@ -11,6 +11,8 @@
 //#include "MahonyAHRS.h"
 #include "frame_can.h"
 #include "sbus.h"
+#include "CAN_Motor.h"
+
 
 board H7_ctrBoard = board();	//实例化主控对象
 
@@ -66,17 +68,21 @@ uint8_t board::setBoardErr(uint8_t err_code)
 	return 0;
 
 }
+
+
+
+DJI_Motor *motor1;
+
 /**
  * @brief :一些外设的初始化
 */
-
 void board::init()
 {
 #if UAV_ERR_HANDLER
 	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
 	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
 #endif
-
+	motor1 = new DJI_Motor(CAN1, 0x204, DJI_M2006);
 	BSP_Buzzer_Init();				//蜂鸣器初始化
 	can_bsp_init();					//CAN初始化
 	board_rc.rc_init();

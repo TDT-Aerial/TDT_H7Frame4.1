@@ -111,8 +111,9 @@ uint16_t motorSpeedLimitList[5] = {9500, 9158, 9600, 1200, 320};
 ///@note 顺序对应枚举变量MotorType里的电机类型排列-M2006,M3508,M3510,GM3510,GM6020
 uint16_t motorMaxTempList[5] = {0, 125, 0, 100, 125};
 
-
 /** @} */
+#include "PID_Controller.h"
+
 
 ///大疆电机对象列表
 MotorList motorList[2][8];
@@ -161,6 +162,10 @@ Motor::Motor(MotorType motorType, FDCAN_HandleTypeDef *hfdcan, uint32_t _Std_ID)
 	//进行初始化
 	motorInit();
 	canInfo.lostFlag = 1;
+	//Motor::motor_hash_table[_Std_ID] = this;
+	
+	
+	
 }
 
 /**
@@ -195,6 +200,7 @@ void Motor::motorInit(void)
 
 	if (otherInfo.isDjiMotorFlag) //大疆电机
 	{
+		
 		DJI_MotorFlag[motorInfo.can_x][motorInfo.std_ID - 0x201] = canBeEnable;
 		//更新电机列表
 		motorList[(uint8_t)motorInfo.can_x][motorInfo.std_ID - 0x201].motorPoint = this;

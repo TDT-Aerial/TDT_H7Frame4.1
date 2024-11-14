@@ -50,3 +50,10 @@ float PID_Ctrl::Calc(float target_)
 	
 	return this->result;
 }
+
+void PID_Ctrl::reset()
+{
+	this->i_err = 0;
+	this->ki_out = 0;
+	this->result = 0;
+}

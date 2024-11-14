@@ -516,8 +516,10 @@ void Chassis::Observer()
 	this->lift_position = this->lift_motor.canInfo.totalAngle_f - this->lift_motor_zero;
 }
 
+uint16_t ch4_out = 1049;
 void Chassis::motor_update()
 {
+	TIM2->CCR1 = ch4_out;
 	lift_motor.ctrlPosition(this->lift_target);
     if (chassisMod == stop || chassisMod == angle)
     {
