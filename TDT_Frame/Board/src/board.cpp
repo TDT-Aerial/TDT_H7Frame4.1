@@ -12,10 +12,11 @@
 #include "frame_can.h"
 #include "sbus.h"
 #include "CAN_Motor.h"
-
+#include "OLED.h"
 
 board H7_ctrBoard = board();	//实例化主控对象
-
+FloatLable run_time = FloatLable({30,0}, "T:",&H7_ctrBoard.sysTickTime,6,1);
+BinLable onForceFlag = BinLable({0,0}, "D_f", &H7_ctrBoard.deforceFlag);
 #if UAV_ERR_HANDLER
 RTOS_Task boardErrHandleTask = RTOS_Task(boardErrHandleTask_Entry, osPriorityError,1024);
 
@@ -71,7 +72,6 @@ uint8_t board::setBoardErr(uint8_t err_code)
 
 
 
-DJI_Motor *motor1;
 
 /**
  * @brief :一些外设的初始化
@@ -82,13 +82,14 @@ void board::init()
 	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
 	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
 #endif
-	motor1 = new DJI_Motor(CAN1, 0x204, DJI_M2006);
+	
 	BSP_Buzzer_Init();				//蜂鸣器初始化
 	can_bsp_init();					//CAN初始化
 	board_rc.rc_init();
 
 	while (this->board_state != BOARD_OK)
 	{
+		HAL_IWDG_Refresh(&hiwdg1); // feed the iwdg
 		osDelay(1);
 	}
 	this->initOk = 1;

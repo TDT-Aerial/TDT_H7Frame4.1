@@ -26,6 +26,8 @@ extern "C"
 #include "usb_device.h"
 #include "gpio.h"	
 #include "iwdg.h"	
+#include "i2c.h"
+
 
 /*C语言外设底层*/
 #include "FreeRTOS.h"
@@ -81,10 +83,10 @@ extern "C"
 #define FILE_SYSTEM_TASK_SIZE 					4096 // 4K
 //CUSTOM TASKS
 #define TEST_TASK_SIZE 							512
-#define CHASSIS_TASK_SIZE 						2048
+#define CHASSIS_TASK_SIZE 						1024
 #define UAV_TASK_BUFF_SIZE 						512
 
-
+#define REMOTER_USED 0x01
 //REMOTER SETTINGS
 //CHANNEL SETTIONS FOR SBUS REMOTERS
 #define UAV_SBUS_THR_CH 3-1
@@ -120,7 +122,7 @@ extern "C"
 #define SBUS_OUTTIME_THREHOLD 100000//us
 //SWITCH FOR MOUDLES
 #define UAV_ERR_HANDLER 0
-#define UAV_CHASSIS_IF 0 //use the normal chassis mode
+#define UAV_CHASSIS_IF 1 //use the normal chassis mode
 #define UAV_QUAD_IF 0       //if use quad mode
 #define MICO_FLOW_IF 1
 
@@ -161,7 +163,7 @@ public:
 	uint8_t force_reboot;		//强行重启
 	uint8_t deforceFlag = 1;		//脱力标识符	0上力/1脱力
 	uint8_t initOk = 0;
-	uint64_t sysTickTime;
+	float sysTickTime;
 
 
 	board(){};

@@ -8,6 +8,7 @@ void BSP_Buzzer_Init(void)
 
 void BSP_Buzzer_On(void)
 {
+	
     TIM12->CCR2 = 50;
     buzzerSta = 1;
 }

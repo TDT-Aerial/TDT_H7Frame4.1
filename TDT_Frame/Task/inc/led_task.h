@@ -9,6 +9,20 @@
 //#include "frame_can.h"
 //#include "sbus.h"
 #define MAIN_LUMINANCE 70
+#define SEMIBREVE_LENGTH 1000/2
+#define HALF_NOTE_LENGTH SEMIBREVE_LENGTH/2
+#define CROTCHET_LENGTH HALF_NOTE_LENGTH/2
+#define QUAVER_LENGTH CROTCHET_LENGTH/2
+#define BASE_NOTE_ARR 4778 //C###4
+#define STOP_PERSENT 0.1
+
+typedef struct
+{
+	uint16_t note_value;
+	uint8_t tone;
+	int8_t rising_falling_tone;
+}music_note;
+
 
 class RGB_Led : public RTOS_Task
 {
@@ -48,6 +62,15 @@ private:
 	static void breath_twinkle_mod();
 public:
 	RGB_Led();
+	void music_play();
+	void playMusic(music_note* note_list_, uint8_t len);
+	music_note* note_list;
+	uint8_t note_list_len = 0;
+	uint32_t music_play_tim = 0;
+	uint32_t music_note_index = 0;
+	uint8_t music_playing = 0;
+	
+	
 
 };
 

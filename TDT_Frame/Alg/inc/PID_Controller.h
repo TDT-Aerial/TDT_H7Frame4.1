@@ -2,7 +2,7 @@
 #define _PID_CONTROLLER_H
 
 #include "Controller.h"
-
+#include "my_math.h"
 class PID_Ctrl : public Controller
 {
 public:
@@ -24,7 +24,10 @@ public:
 	float ki_out;
 	float kd_out;
 
+	
+
 	PID_Ctrl(){};
+	PID_Ctrl(float *fd_value_ptr) : Controller(fd_value_ptr){};
 	PID_Ctrl(float kp_, float ki_, float kd_, float i_max_, float result_max_, float *fd_value_ptr);
 	void reset() override;
 	void factor_set(float kp_, float ki_, float kd_, float i_max_, float result_max_);

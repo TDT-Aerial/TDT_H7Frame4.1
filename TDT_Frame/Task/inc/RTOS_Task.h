@@ -7,6 +7,7 @@
 class RTOS_Task
 {
 public:
+	static RTOS_Task** taskList;
 	static uint8_t task_num;
 	typedef enum
 	{
@@ -22,7 +23,7 @@ public:
 	osThreadId TaskHandle;					
 	uint32_t* TaskBuffer;				
 	osStaticThreadDef_t TaskControlBlock;
-	
+	static void allTasksInit();
 	
 public:
 	RTOS_Task(os_pthread pthread, osPriority tpritority, uint16_t BufferSize_, task_type taskType_ = dynamic_task);
@@ -30,6 +31,8 @@ public:
 
 	~RTOS_Task();
 
+	
+	virtual void taskInit(){return;}
 	void taskSuspend();
 	void taskResume();
 };

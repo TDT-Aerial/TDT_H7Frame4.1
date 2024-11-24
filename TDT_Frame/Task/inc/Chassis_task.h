@@ -3,10 +3,11 @@
 
 #include "board.h"
 #include "RTOS_Task.h"
-#include "motor.h"
-#include "Pid.h"
 #include "MicoFlow.h"
-#include "files_manager.h"
+#include "CAN_Motor.h"
+#include "PID_Controller.h"
+
+
 
 
 
@@ -64,58 +65,11 @@ typedef enum
 class Chassis : public RTOS_Task
 {
 public:
-
-	float wheels_spd[4];
-	float motor_spd_radps[4];
-	float motor_spd_rpm[4];
-	float motor_angle[4];
-	float servo_ang[4];
-
-
-	float target_yaw;
-	Motor chassis_motor[4] = {Motor(M2006, &hfdcan1, 0x201), Motor(M2006, &hfdcan1, 0x202), Motor(M2006, &hfdcan1, 0x203), Motor(M2006, &hfdcan1, 0x204)};
-	Motor lift_motor = Motor(M2006, &hfdcan1, 0x205);
-	PidParam motor_inner;
-	PidParam motor_outer;
-	PidParam lift_motor_inner;
-	PidParam lift_motor_outer;
-	PidParam yaw_pid;
-	Pid yaw_ctrl;
-	PidParam yaw_inner_pid;
-	Pid yaw_inner_ctrl;
-
-	vec3D motor_speed;
-	
-	vec3D sensor_speed;
-	vec3D real_spd;
-	vec3D calc_pos_ENU;
-		
-	float lift_motor_zero = 0;
-	float lift_target = 0;
-	float lift_position;
-	uint8_t lift_cali_ok = 0;
-	uint8_t lift_get_num = 0;
-	uint8_t lift_put_num = 0;
-	float carryer_ang[3] = {CARRYER_FIRST, CARRYER_SECOND, CARRYER_THIRD};
-	float put_pos[3] = {LIFT_GET_POS3, LIFT_GET_POS2, LIFT_GET_POS};
-	void lift_put();
-	void lift_get();
-	Lift_Mode lift_mod = idel;
-	//uint8_t lift_finished_if = 1;
-	file get_hgt = file("0:get_hgt");
-	float get_height = 0;
-	Chassis_Mode chassisMod;
 	Chassis();
-	void Init();
-	void Observer();
-	void chassis_spd(float x, float y, float z);
-	void chassis_move(float x, float y, float z);
-	void chassis_stop();
-	void motor_update();
-	float setServoAng(uint8_t id, float ang);
-	float getServoAng(uint8_t id);
-	void lift_cali();
-	
+	void taskInit() override;
+	DJI_Motor *motors[4];
+	PID_Ctrl *motorsPID[4];
+	PID_Ctrl *angPID[4];
 
 	
 };

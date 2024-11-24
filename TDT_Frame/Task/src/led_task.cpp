@@ -2,6 +2,8 @@
 #include "motor.h"
 #include "sbus.h"
 #include "CAN_Motor.h"
+#include "OLED.h"
+#include <math.h>
 
 RGB_Led board_led = RGB_Led();
 
@@ -66,6 +68,7 @@ void RGB_Led::breath_twinkle_mod()
 void RGB_Led::LedTask_Entry(void const *argument)
 {
 
+	
 	H7_ctrBoard.init();
 
 	// test_data.write_dat(buf2);
@@ -73,10 +76,11 @@ void RGB_Led::LedTask_Entry(void const *argument)
 	/* Infinite loop */
 	for (;;)
 	{
+		
 		//motor1->setCurrent(test_current);
 		board_rc.remoter_online_check();
 
-		H7_ctrBoard.sysTickTime = sysTimer_getTimeUs();
+		H7_ctrBoard.sysTickTime = sysTimer_getTimeS();
 		//Motor::sendCanMsg();
 		CAN_Motor::motorUpdate();
 
@@ -120,15 +124,150 @@ void RGB_Led::LedTask_Entry(void const *argument)
 			breath_twinkle_mod();
 			break;
 		}
-
+		board_led.music_play();
 		HAL_IWDG_Refresh(&hiwdg1); // feed the iwdg
 		osDelay(2);
 	}
 }
 
+void RGB_Led::music_play()
+{
+	if (music_playing && note_list_len !=0)
+	{
+		TIM12->CCR2 = 50;
+		if (this->music_play_tim == 0)
+		{
+			if (note_list[music_note_index].tone > 12)
+			{
+				TIM12->CCR2 = 0;
+			}
+			else
+			{
+				TIM12->ARR = (uint32_t)((float)BASE_NOTE_ARR*pow(1.05946,-note_list[music_note_index].rising_falling_tone*12-(note_list[music_note_index].tone-1)));
+			}
+		}
+		this->music_play_tim++;
+		if (this->music_play_tim >= (float)note_list[music_note_index].note_value*(1-STOP_PERSENT))
+		{
+			TIM12->CCR2 = 0;
+		}
+		if (this->music_play_tim >= note_list[music_note_index].note_value)
+		{
+			this->music_play_tim = 0;
+			music_note_index++;
+			if (music_note_index >= note_list_len)
+			{
+				music_playing = 0;
+				music_note_index = 0;
+			}
+		}
+	}
+	else
+	{
+		TIM12->CCR2 = 0;
+		this->music_play_tim = 0;
+	}
+}
+
+void RGB_Led::playMusic(music_note* note_list_, uint8_t len)
+{
+	music_playing = 1;
+	note_list = note_list_;
+	note_list_len = len;
+	
+	
+}
 RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF_SIZE, static_task)
 {
 
 	rgbColor = main_color;
 	ledWorkState = breath_twinkle;
+	
+	
+	static music_note little_star[42];
+	uint8_t i = 0;
+	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+	//playMusic(little_star,42);
 }

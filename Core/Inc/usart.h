@@ -37,6 +37,10 @@ extern UART_HandleTypeDef huart5;
 
 extern UART_HandleTypeDef huart7;
 
+extern UART_HandleTypeDef huart8;
+
+extern UART_HandleTypeDef huart9;
+
 extern UART_HandleTypeDef huart1;
 
 extern UART_HandleTypeDef huart2;
@@ -51,6 +55,8 @@ void MX_UART5_Init(void);
 
 void MX_UART5_Init(void);
 void MX_UART7_Init(void);
+void MX_UART8_Init(void);
+void MX_UART9_Init(void);
 void MX_USART1_UART_Init(void);
 void MX_USART2_UART_Init(void);
 void MX_USART3_UART_Init(void);

@@ -1,17 +1,55 @@
-*** Using Compiler 'V6.14', folder: 'D:\Keil_v5\ARM\ARMCLANG\Bin'
-*** Warning: Using Microlib and C++ file(s) might cause the linker to fail !
-  
-Build target 'TDT_H7Frame'
-../TDT_Frame/Device/src/CAN_Motor.cpp(1): warning: In file included from...../TDT_Frame/Device/inc\CAN_Motor.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(37): warning: In file included from...../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
-typedef __packed struct BMI088_RAW_DATA
-        ^
-../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
-    #define __packed  __attribute__((packed))
-                                     ^
-1 warning generated.
-compiling CAN_Motor.cpp...
-linking...
-Program Size: Code=187200 RO-data=4444 RW-data=396 ZI-data=134068  
-FromELF: creating hex file...
-"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 1 Warning(s).
-Build Time Elapsed:  00:00:06
+Load "CtrBoard-H7_ALL\\CtrBoard-H7_ALL.axf" 
+* JLink Info: Device "CORTEX-M7" selected.
+Set JLink Project File to "d:\yjh\Documents\TDT_H7Frame\MDK-ARM\JLinkSettings.ini"* JLink Info: Device "CORTEX-M7" selected.
+
+JLink info:
+------------
+DLL: V6.70e, compiled Apr 17 2020 17:55:05
+Firmware: J-Link STLink V21 compiled Aug 12 2019 10:29:20
+Hardware: V1.00
+S/N : 777694409 
+
+* JLink Info: Found SW-DP with ID 0xCBA02477
+* JLink Info: Unknown DP version. Assuming DPv0
+* JLink Info: Scanning AP map to find all available APs
+* JLink Info: AP[3]: Stopped AP scan as end of AP map has been reached
+* JLink Info: AP[0]: AHB-AP (IDR: 0x84770001)
+* JLink Info: AP[1]: AHB-AP (IDR: 0x84770001)
+* JLink Info: AP[2]: APB-AP (IDR: 0x54770002)
+* JLink Info: Iterating through AP map to find AHB-AP to use
+* JLink Info: AP[0]: Core found
+* JLink Info: AP[0]: AHB-AP ROM base: 0xE00FE000
+* JLink Info: CPUID register: 0x411FC272. Implementer code: 0x41 (ARM)
+* JLink Info: Found Cortex-M7 r1p2, Little endian.
+* JLink Info: FPUnit: 8 code (BP) slots and 0 literal slots
+* JLink Info: CoreSight components:
+* JLink Info: ROMTbl[0] @ E00FE000
+* JLink Info: ROMTbl[0][0]: E00FF000, CID: B105100D, PID: 000BB4C7 ROM Table
+* JLink Info: ROMTbl[1] @ E00FF000
+* JLink Info: ROMTbl[1][0]: E000E000, CID: B105E00D, PID: 000BB00C SCS-M7
+* JLink Info: ROMTbl[1][1]: E0001000, CID: B105E00D, PID: 000BB002 DWT
+* JLink Info: ROMTbl[1][2]: E0002000, CID: B105E00D, PID: 000BB00E FPB-M7
+* JLink Info: ROMTbl[1][3]: E0000000, CID: B105E00D, PID: 000BB001 ITM
+* JLink Info: ROMTbl[0][1]: E0041000, CID: B105900D, PID: 001BB975 ETM-M7
+* JLink Info: ROMTbl[0][2]: E0043000, CID: B105900D, PID: 004BB906 CTI
+* JLink Info: Cache: Separate I- and D-cache.
+* JLink Info: I-Cache L1: 32 KB, 512 Sets, 32 Bytes/Line, 2-Way
+* JLink Info: D-Cache L1: 32 KB, 256 Sets, 32 Bytes/Line, 4-Way
+ROMTableAddr = 0xE00FE000
+* JLink Info: Reset: Halt core after reset via DEMCR.VC_CORERESET.
+* JLink Info: Reset: Reset device via AIRCR.SYSRESETREQ.
+
+Target info:
+------------
+Device: STM32H723VGTx
+VTarget = 3.300V
+State of Pins: TCK: 0, TDI: 0, TDO: 0, TMS: 0, TRES: 1, TRST: 255
+Hardware-Breakpoints: 8
+Software-Breakpoints: 8192
+Watchpoints:          4
+JTAG speed: 4000 kHz
+
+Erase Done.Programming Done.Verify OK.* JLink Info: Reset: Halt core after reset via DEMCR.VC_CORERESET.
+* JLink Info: Reset: Reset device via AIRCR.SYSRESETREQ.
+Application running ...
+Flash Load finished at 14:15:45

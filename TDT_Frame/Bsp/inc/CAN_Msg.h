@@ -13,7 +13,7 @@ typedef enum
 }CAN_Port;
 class CAN_RxMsg
 {
-private:
+public:
 	CAN_Port canPort;
 //	FDCAN_HandleTypeDef *hfdcan;
 	uint32_t can_id;

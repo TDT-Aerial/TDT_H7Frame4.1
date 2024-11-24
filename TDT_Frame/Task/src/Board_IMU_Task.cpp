@@ -67,8 +67,8 @@ void Board_IMU_Task_Entry(void const *argument)
 		board_imu.tempCtrl();
 
 		// vision
-//		if (visionSendYaw != NULL && visionSendPitch != NULL)
-//			vis_time_match.top(float(readImuTime) / 1e6f) << (vec2f({*visionSendYaw, *visionSendPitch}));
+		if (visionSendYaw != NULL && visionSendPitch != NULL)
+			vis_time_match.top(float(readImuTime) / 1e6f) << (vec2f({*visionSendYaw, *visionSendPitch}));
 
 		board_vision.SerialPort_Send();
 		

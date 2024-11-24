@@ -9,6 +9,7 @@ typedef struct
 {
 	int16_t raw_encoder;
 	int16_t raw_speed;
+	float speed_dps;
 	int64_t total_encoder;
 	int16_t last_encoder;
 	float angle_f;
@@ -19,30 +20,21 @@ typedef struct
 }motor_base_data;
 
 
-class Motor_CanMsg : public CAN_RxMsg
+
+
+
+class CAN_Motor : public CAN_RxMsg
 {
 public:
-	motor_base_data canInfo;
+	
 
-public:
-	Motor_CanMsg(CAN_Port port_, uint32_t can_id) : CAN_RxMsg (port_, can_id)
-	{this->canInfo.motor_round = 0;}
-	void calc(uint8_t* data) override;
-
-};
-
-
-
-class CAN_Motor
-{
-public:
 	static CAN_Motor** motorList;
 	static uint8_t CANMotorNum;
 	static void motorUpdate();
-	CAN_Port port;
-	uint32_t can_id;
+	
 	uint8_t onlineFlag = 0;
 	float current;
+	void calc(uint8_t* data) override;
 	
 public:
 
@@ -59,25 +51,19 @@ public:
 
 		if (this->speedController != NULL)
 			this->speedController->reset();
-//		this->angleController->reset();
-//		this->speedController->reset();
+
 	}
 	virtual void update(){}
+	virtual void onforceExcute (){}
 
 	Controller* angleController = NULL;
 	Controller* speedController = NULL;
-	Motor_CanMsg* motorCanRx = NULL;
+	
 	
 		
 };
 
-class DJI_MotorCanMsg : public Motor_CanMsg
-{
 
-public:
-	DJI_MotorCanMsg(CAN_Port port_, uint32_t can_id) : Motor_CanMsg(port_, can_id){};
-	void calc(uint8_t* data) override;
-};
 
 typedef enum
 {
@@ -90,6 +76,7 @@ typedef enum
 class DJI_Motor : public CAN_Motor
 {
 public:
+	motor_base_data canInfo;
 	const static uint16_t DJI_MotorCurrentLimit[3];
 	const static uint16_t DJI_MotorSpeedLimit[3];
 	const static uint16_t DJI_MotorTempLimit[3];
@@ -106,13 +93,115 @@ public:
 	DJI_MotorType motorType;
 	DJI_Motor(CAN_Port port_, uint32_t can_id_, DJI_MotorType motorType_) : CAN_Motor(port_, can_id_) , motorType(motorType_)
 	{
-		this->motorCanRx = new DJI_MotorCanMsg(port_, can_id_);
 		DJI_Motor_Count++;
 		DJI_Motor_ID = DJI_Motor_Count;
 	}
-
-
+	void calc(uint8_t* data) override;
 	void update() override;
+	void deforceExcute() override;
+};
+
+typedef enum
+{
+	LK_ShutDown = 0x80,
+	LK_Run = 0x88,
+	LK_Stop = 0x81,
+	LK_Current = 0xA1,
+	LK_Speed = 0xA2,
+	LK_Postion = 0xA3
+	
+}LK_Mod;
+class LK_Motor : public CAN_Motor
+{
+public:
+	motor_base_data canInfo;
+	LK_Mod cmd_mode;
+	LK_Mod now_mode;
+	uint8_t can_txBuf[8];
+	
+	LK_Motor(CAN_Port port_, uint32_t can_id_) : CAN_Motor(port_, can_id_)
+	{
+	}
+	void cmd(LK_Mod mode, int16_t value)
+	{
+		cmd_mode = mode;
+		can_txBuf[0] = (uint8_t)mode;
+		can_txBuf[4] = (uint8_t)(value & 0xff);
+		can_txBuf[5] = (uint8_t)(value >> 8);
+		
+	}
+	void calc(uint8_t* data) override;
+	void update() override;
+	void onforceExcute () override;
+	void deforceExcute () override;
+	
+};
+
+#define P_MIN -3.14f
+#define P_MAX 3.14f
+#define V_MIN -30.0f
+#define V_MAX 30.0f
+#define KP_MIN 0.0f
+#define KP_MAX 500.0f
+#define KD_MIN 0.0f
+#define KD_MAX 5.0f
+#define T_MIN -10.0f
+#define T_MAX 10.0f
+
+class DM_Motor : public CAN_Motor
+{
+public:
+	 int float_to_uint(float x, float x_min, float x_max, int bits)
+    {
+        /// Converts a float to an unsigned int, given range and number of bits ///
+        float span = x_max - x_min;
+        float offset = x_min;
+        return (int)((x - offset) * ((float)((1 << bits) - 1)) / span);
+    }
+
+    float uint_to_float(int x_int, float x_min, float x_max, int bits)
+    {
+        /// converts unsigned int to float, given range and number of bits ///
+        float span = x_max - x_min;
+        float offset = x_min;
+        return ((float)x_int) * span / ((float)((1 << bits) - 1)) + offset;
+    }
+	void float_to_data(float val, uint8_t *data)
+	{
+		data[3] = *(((uint8_t*)(&val)) + 0);
+		data[2] = *(((uint8_t*)(&val)) + 1);
+		data[1] = *(((uint8_t*)(&val)) + 2);
+		data[0] = *(((uint8_t*)(&val)) + 3);
+	}
+public:
+	struct CanInfo
+    {
+        uint8_t masterId;
+        uint8_t errCode;
+        float pos_rad;
+        float pos_dps;
+        float vel_rads;
+        float vel_dps;
+        float toq_nm;   // 电机扭矩
+        float tMos_c;   // 驱动上MOS的平均温度
+        float tRotor_c; // 电机内部线圈的平均温度
+        uint16_t offline_tim;
+        uint8_t offline_flag;
+    } canInfo;
+	uint32_t sendID;
+	DM_Motor(uint32_t can_id_, uint32_t masterID_, CAN_Port port_) : CAN_Motor(port_, masterID_), sendID(can_id_)
+	{
+	}
+	uint8_t txData[8];
+	void mitCtrl(float p_des, float v_des, float kp, float kd, float t_ff);
+    void saveZero();
+	
+	virtual void setCurrent(float current_){mitCtrl(0,0,0,0,current_);current = current_;}
+	void calc(uint8_t* data) override;
+	void update() override;
+	void onforceExcute () override;
+	void deforceExcute () override;
+	
 };
 
 #endif

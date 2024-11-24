@@ -87,7 +87,8 @@ ctrboard-h7_all/testtask.o: ..\TDT_Frame\Task\src\testTask.cpp \
   ..\Core\Inc\tim.h ..\Core\Inc\usart.h ..\USB_DEVICE\App\usb_device.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_def.h \
   ..\USB_DEVICE\Target\usbd_conf.h ..\Core\Inc\gpio.h ..\Core\Inc\iwdg.h \
-  ..\FATFS\App\fatfs.h ..\Middlewares\Third_Party\FatFs\src\ff.h \
+  ..\Core\Inc\i2c.h ..\FATFS\App\fatfs.h \
+  ..\Middlewares\Third_Party\FatFs\src\ff.h \
   ..\Middlewares\Third_Party\FatFs\src\integer.h \
   ..\FATFS\Target\ffconf.h \
   ..\Middlewares\Third_Party\FatFs\src\ff_gen_drv.h \
@@ -126,4 +127,6 @@ ctrboard-h7_all/testtask.o: ..\TDT_Frame\Task\src\testTask.cpp \
   ..\TDT_Frame\Task\inc\Board_IMU_Task.h ..\TDT_Frame\Alg\inc\filter.h \
   ..\TDT_Frame\Device\inc\flash_var.h ..\TDT_Frame\Alg\inc\Line.h \
   ..\Algorithm\inc\MahonyAHRS.h ..\TDT_Frame\Bsp\inc\files_manager.h \
-  ..\TDT_Frame\Task\inc\RTOS_Task.h
+  ..\TDT_Frame\Task\inc\RTOS_Task.h ..\TDT_Frame\Device\inc\OLED.h \
+  ..\TDT_Frame\Device\inc\OLED_Font.h \
+  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdarg.h

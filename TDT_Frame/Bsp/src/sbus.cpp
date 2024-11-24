@@ -130,18 +130,35 @@ void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
         return;
 	}
 	remoter->ctrlMod = sbus;
+#if REMOTER_USED
     if (remoter->online)
 	{
-		if (this->remoter.sbus_joy.SWA == Down)
+		if (this->remoter.ctrlMod == sbus)
 		{
-			H7_ctrBoard.deforceFlag = 0;
+			if (this->remoter.sbus_joy.SWA == Down)
+			{
+				H7_ctrBoard.deforceFlag = 0;
+			}
+			else
+			{
+				H7_ctrBoard.deforceFlag = 1;
+			}
 		}
 		else
 		{
-			H7_ctrBoard.deforceFlag = 1;
+			if (this->remoter.dbus_joy.SW1 == Down)
+			{
+				H7_ctrBoard.deforceFlag = 1;
+			}
+			else
+			{
+				H7_ctrBoard.deforceFlag = 0;
+			}
 		}
 	}
-
+#else
+	H7_ctrBoard.deforceFlag = 0;
+#endif
     remoter->rc.ch[0] = ((buf[1] | buf[2] << 8) & 0x07FF);
     remoter->rc.ch[1] = ((buf[2] >> 3 | buf[3] << 5) & 0x07FF);
     remoter->rc.ch[2] = ((buf[3] >> 6 | buf[4] << 2 | buf[5] << 10) & 0x07FF);
@@ -172,6 +189,7 @@ void RC::sbus_frame_parse(remoter_t *remoter, uint8_t *buf)
 /// @brief check whether the remoter is online
 void RC::remoter_online_check()
 {
+#if REMOTER_USED
 	if (sysTimer_getTimeUs() - usart_features_list[U5ID_IN_FEATURE_LIST].time_stamp > SBUS_OUTTIME_THREHOLD)
 	{
 		this->remoter.online = 0;
@@ -181,4 +199,5 @@ void RC::remoter_online_check()
 	{
 		this->remoter.online = 1;
 	}
+#endif	
 }

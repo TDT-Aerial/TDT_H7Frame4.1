@@ -16,6 +16,7 @@ class testTask : public RTOS_Task
 public:
 	testTask() : RTOS_Task(test_task_callback, osPriorityNormal, TEST_TASK_SIZE){init();};
 	void init();
+	
 };
 
 

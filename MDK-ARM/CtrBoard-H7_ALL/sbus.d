@@ -87,7 +87,8 @@ ctrboard-h7_all/sbus.o: ..\TDT_Frame\Bsp\src\sbus.cpp \
   ..\Core\Inc\tim.h ..\Core\Inc\usart.h ..\USB_DEVICE\App\usb_device.h \
   ..\Middlewares\ST\STM32_USB_Device_Library\Core\Inc\usbd_def.h \
   ..\USB_DEVICE\Target\usbd_conf.h ..\Core\Inc\gpio.h ..\Core\Inc\iwdg.h \
-  ..\FATFS\App\fatfs.h ..\Middlewares\Third_Party\FatFs\src\ff.h \
+  ..\Core\Inc\i2c.h ..\FATFS\App\fatfs.h \
+  ..\Middlewares\Third_Party\FatFs\src\ff.h \
   ..\Middlewares\Third_Party\FatFs\src\integer.h \
   ..\FATFS\Target\ffconf.h \
   ..\Middlewares\Third_Party\FatFs\src\ff_gen_drv.h \

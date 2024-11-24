@@ -2,7 +2,7 @@
 #include <stdio.h>
 
 uint8_t RTOS_Task::task_num;
-
+RTOS_Task** RTOS_Task::taskList = NULL;
 /**
  * @brief :FreeRtos任务注册
  * @param pthread:任务回调函数   void taskEntry(void const* argument)
@@ -56,7 +56,15 @@ RTOS_Task::RTOS_Task(os_pthread pthread, osPriority tpritority, uint16_t BufferS
 		task.controlblock = &TaskControlBlock;
 		TaskHandle = osThreadCreate(&task, NULL);
 	}
-
+	if (task_num == 0)
+	{
+		taskList = (RTOS_Task**)malloc(sizeof(RTOS_Task*));
+	}
+	else
+	{
+		taskList = (RTOS_Task**)realloc(taskList, sizeof(RTOS_Task*)*(task_num + 1));
+	}
+	taskList[task_num] = this;
 	task_num++;
 }
 
@@ -75,6 +83,15 @@ RTOS_Task::RTOS_Task(os_pthread pthread, osPriority tpritority, uint16_t BufferS
 	memcpy(task.name, task_name, 15);
 
 	TaskHandle = osThreadCreate(&task, NULL);
+	if (task_num == 0)
+	{
+		taskList = (RTOS_Task**)(sizeof(RTOS_Task*));
+	}
+	else
+	{
+		taskList = (RTOS_Task**)realloc(taskList, sizeof(RTOS_Task*)*(task_num + 1));
+	}
+	taskList[task_num] = this;
 	task_num++;
 }
 
@@ -103,3 +120,19 @@ void RTOS_Task::taskResume()
 	osThreadResume(this->TaskHandle);
 }
 
+
+/**
+ * @brief :执行默认初始化程序
+ * @note :如果在RTOS中使用new方法会占用任务的堆栈，所有在这个函数中
+ * 			我们使用这个函数对所有任务的变量进行初始化，当然，执行的
+ * 			初始化需要额外定义在回调函数死循环前开始执行
+*/
+void RTOS_Task::allTasksInit()
+{
+	
+	for (uint8_t i = 0; i < RTOS_Task::task_num; i++)
+	{
+		//HAL_IWDG_Refresh(&hiwdg1); // feed the iwdg
+		taskList[i]->taskInit();
+	}
+}

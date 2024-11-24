@@ -20,8 +20,8 @@ float PID_Ctrl::kp_calc()
 
 float PID_Ctrl::ki_calc()
 {
-	float tmp_i_err = this->i_err + this->err * this->d_t_s;
-	this->i_err = this->err * this->d_t_s;
+	
+	this->i_err += 0.5 * (this->err + this->last_err) * this->d_t_s;
 	this->ki_out = this->ki * this->i_err;
 	return this->ki_out;
 }
@@ -56,4 +56,5 @@ void PID_Ctrl::reset()
 	this->i_err = 0;
 	this->ki_out = 0;
 	this->result = 0;
+	this->last_sys_time_s = sysTimer_getTimeS();
 }
