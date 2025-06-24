@@ -16,13 +16,12 @@ BYTE work[FILE_SYSTEM_TASK_SIZE];               // the buffer of the FATFS file 
 uint32_t file_task_buff[FILE_SYSTEM_TASK_SIZE]; // the buffer of the RTOS task
 
 // init the static variables of the file class
-RTOS_Task file::file_task = RTOS_Task(File_Task_Entry, osPriorityAboveNormal, FILE_SYSTEM_TASK_SIZE, file_task_buff);
+RTOS_Task file::file_task = RTOS_Task(File_Task_Entry, osPriorityRealtime, FILE_SYSTEM_TASK_SIZE, file_task_buff);
 uint8_t file::file_num = 0;
 file **file::file_list = NULL;
 uint8_t file::init_ok = 0;
 uint8_t file::root_dir_file_num;
-char** file::files_name;
-
+char file::files_name[MAX_FILE_NAME] = {0};
 
 
 void file::swap_files()
@@ -31,24 +30,32 @@ void file::swap_files()
     FILINFO fileInfo;
     FRESULT res;
 
+	uint16_t len = 0;
     res = f_opendir(&dir, "/");  // 打开根目录
     if (res == FR_OK) {
         while (1) {
             res = f_readdir(&dir, &fileInfo);  // 读取下一个文件或目录
+			
             if (res != FR_OK || fileInfo.fname[0] == 0) break;  // 结束条件
 
             if (fileInfo.fattrib & AM_DIR) {
                 
             } else {
-//                if (file::root_dir_file_num == 0)
-//				{
-//					//file::files_name = (char**)malloc(sizeof(char*));
-//				}
-//				else
-//				{
-//					//file::files_name = (char**)realloc(file::files_name, (file::root_dir_file_num + 1)*sizeof(char*));
-//				}
-//				//file::files_name[file::root_dir_file_num] = fileInfo.fname;
+			
+				
+                if (file::root_dir_file_num == 0)
+				{
+					//file::files_name = (char*)malloc(sizeof(char)*strlen(fileInfo.fname));
+					len += strlen(fileInfo.fname);
+				}
+				else
+				{
+					len += strlen(fileInfo.fname);
+					//file::files_name = (char*)realloc(file::files_name, len*sizeof(char));
+				}
+				if (len < MAX_FILE_NAME)
+					memcpy(&file::files_name[len - strlen(fileInfo.fname)], fileInfo.fname, strlen(fileInfo.fname));
+				//file::files_name[file::root_dir_file_num] = fileInfo.fname;
 //				//strcpy(file::files_name[file::root_dir_file_num], fileInfo.fname);
 				file::root_dir_file_num++;
 				
@@ -62,9 +69,10 @@ void file::swap_files()
 void File_Task_Entry(void const *argument)
 {
     file::file_system_init();
-	//file::swap_files();
+	file::swap_files();
     for (;;)
     {
+#if BOARD_FS_CLEAN == 0
         for (uint8_t i = 0; i < file::file_num; i++)
         {
             switch (file::file_list[i]->op)
@@ -100,6 +108,7 @@ void File_Task_Entry(void const *argument)
                 break;
             }
         }
+#endif
         osDelay(1);
     }
 }
@@ -107,6 +116,9 @@ void File_Task_Entry(void const *argument)
 /// @brief initialize the file system
 void file::file_system_init()
 {
+#if BOARD_FS_CLEAN 
+	OSPI_W25Qxx_ChipErase();
+#else
     H7_ctrBoard.board_state |= BOARD_FS_INIT; // set the state
     FRESULT res;
     res = f_mount(&USERFatFS, USERPath, 1); // mount the file system on "0:"
@@ -138,6 +150,7 @@ void file::file_system_init()
     {
         H7_ctrBoard.setBoardErr(BOARD_FS_INIT_ERR);
     }
+#endif
 }
 
 /// @brief constructor of a file
@@ -200,10 +213,14 @@ void file::bsp_write()
 {
 
     this->open(FA_WRITE | FA_CREATE_ALWAYS);
+	osDelay(1);
+	//this->open(FA_WRITE);
     this->res = f_write(&this->file_handle, this->tmp_buf, this->length, &this->f_put_num);
     // free(this->tmp_buf);
+	osDelay(1);
     this->close();
     this->op = fil_null_op;
+	osDelay(10);
 }
 
 /// @brief apply to read the data in the file
@@ -268,8 +285,12 @@ void file::bsp_read()
 {
     this->op = fil_null_op;
     this->open(FA_READ | FA_OPEN_EXISTING);
+	osDelay(1);
+	//this->open(FA_READ);
     f_read(&this->file_handle, this->recv_tmp_ptr, (UINT)this->recv_len, (UINT *)&this->recv_len);
+	osDelay(1);
     this->close();
+	osDelay(10);
 }
 
 /// @brief start to push a list of data in the list

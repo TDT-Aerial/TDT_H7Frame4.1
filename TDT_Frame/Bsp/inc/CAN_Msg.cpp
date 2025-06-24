@@ -56,6 +56,8 @@ void CAN_RxMsg::CAN_Msg_Handler(uint32_t std_id, CAN_Port port_, uint8_t* data)
 	}
 	if (TMP_PTR != NULL)
 	{
+		TMP_PTR->recvFreq = 1/(sysTimer_getHalTimeS() - TMP_PTR->recvTime_f);
+		TMP_PTR->recvTime_f = sysTimer_getHalTimeS();
 		TMP_PTR->recvTime = sysTimer_getTimeUs();
 		TMP_PTR->calc(data);
 	}

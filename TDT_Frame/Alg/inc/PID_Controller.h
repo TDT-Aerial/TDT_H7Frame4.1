@@ -24,21 +24,35 @@ public:
 	float ki_out;
 	float kd_out;
 
+	uint8_t reversed_output = 0;
 	
 
 	PID_Ctrl(){};
 	PID_Ctrl(float *fd_value_ptr) : Controller(fd_value_ptr){};
 	PID_Ctrl(float kp_, float ki_, float kd_, float i_max_, float result_max_, float *fd_value_ptr);
 	void reset() override;
-	void factor_set(float kp_, float ki_, float kd_, float i_max_, float result_max_);
-	void factor_set(float kp_, float ki_, float kd_);
+	void factor_set(float kp_, float ki_, float kd_, float i_max_, float result_max_)
+	{
+		kp = kp_;
+		ki = ki_;
+		kd = kd_;
+		i_max = i_max_;
+		result_max = result_max_;
+	}
+	void factor_set(float kp_, float ki_, float kd_)
+	{
+		kp = kp_;
+		ki = ki_;
+		kd = kd_;
+		
+	}
 	
 	
-	virtual float kp_calc();
-	virtual float ki_calc();
-	virtual float kd_calc();
+	float kp_calc();
+	float ki_calc();
+	float kd_calc();
 	
-	
+	float now_fb;
 	float Calc(float target_) override;
 };
 

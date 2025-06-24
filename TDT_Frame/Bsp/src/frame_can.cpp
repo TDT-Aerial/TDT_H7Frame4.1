@@ -15,6 +15,7 @@ canRxMsg canRxMsg1;
 canRxMsg canRxMsg2;
 canRxMsg canRxMsg3;
 
+
 /// @brief can send msg
 /// @param data data array to be send
 /// @param hfdcan handle of the can

@@ -12,7 +12,8 @@ void sysTimer_Start(void);
 float sysTimer_getTimeS(void);
 void sysTimer_Callback(void);
 uint64_t sysTimer_getTimeUs(void);
-
-
+uint64_t sysTimer_getHalTimeUs(void);
+float sysTimer_getHalTimeS(void);
+void delay_us(uint16_t us);
 
 #endif

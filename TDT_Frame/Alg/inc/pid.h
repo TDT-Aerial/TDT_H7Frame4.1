@@ -16,7 +16,7 @@ History:
 
 #include "board.h"
 #include <stdint.h>
-
+#include "Controller.h"
 #include "my_math.h"
 
 
@@ -114,7 +114,7 @@ typedef struct _PidParam
 } PidParam;
 
 ///Pid计算类
-class Pid
+class Pid : public Controller
 {
 public:
 	/*计算数据*/
@@ -127,10 +127,11 @@ public:
 	float lastDeltaError; ///<上次偏差增量 = [上次偏差 - 上上次偏差] / 时间—— deltaError = [error - lastError]
 
 	float error;  ///<该次偏差 = [设定值 - 反馈值]——error = [setValue - feedbackValue]
-	float result; ///<限幅最终输出后结果
+	//float result; ///<限幅最终输出后结果
 
 	PidParam *paramPtr;
 	FbValuePtr *fbValuePtr;
+	float* FfValuePtr = NULL;
 
 	//构造器
 	Pid();
@@ -147,7 +148,17 @@ public:
 	//PID算法实现
 	float Calculate(double _setValue, double _fbValue, int planIndex = 0, float *_result = 0, float _T = 0);
 	float Calculate(double _setValue, int planIndex = 0, float *result = 0, float T_ = 0);
-
+	int nowSetPlanIndex = 0;
+	
+	void setPlanIndex(uint8_t index)
+	{
+		nowSetPlanIndex = index;
+	}
+	
+	float Calc(float target_) override
+	{
+		return Calculate((double)target_, nowSetPlanIndex);
+	}
 	//获取反馈值
 	double getFbValue(int planIndex = 0);
 

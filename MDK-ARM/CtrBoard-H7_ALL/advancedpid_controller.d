@@ -2,24 +2,24 @@ ctrboard-h7_all/advancedpid_controller.o: \
   ..\TDT_Frame\Alg\src\AdvancedPID_Controller.cpp \
   ..\TDT_Frame\Alg\inc\AdvancedPID_Controller.h \
   ..\TDT_Frame\Board\inc\board.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdio.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__config \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdio.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdint.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdint.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdlib.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\math.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\type_traits \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstddef \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\version \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stddef.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__nullptr \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\limits \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__undef_macros \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdio.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__config \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdio.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\string.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\string.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdint.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdlib.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdlib.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\math.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\math.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\type_traits \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstddef \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\version \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stddef.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__nullptr \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\limits \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\__undef_macros \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h \
   ..\Core\Inc\stm32h7xx_hal_conf.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h \
@@ -30,12 +30,12 @@ ctrboard-h7_all/advancedpid_controller.o: \
   ..\Drivers\CMSIS\Include\cmsis_version.h \
   ..\Drivers\CMSIS\Include\cmsis_compiler.h \
   ..\Drivers\CMSIS\Include\cmsis_armclang.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\arm_compat.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\arm_acle.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\arm_compat.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\arm_acle.h \
   ..\Drivers\CMSIS\Include\mpu_armv7.h \
   ..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy\stm32_hal_legacy.h \
-  D:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stddef.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stddef.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc_ex.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio.h \
   ..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio_ex.h \
@@ -100,6 +100,160 @@ ctrboard-h7_all/advancedpid_controller.o: \
   ..\Bsp\inc\bsp_buzzer.h ..\Bsp\inc\bsp_user_key.h \
   ..\Bsp\inc\BMI088driver.h ..\Bsp\inc\BMI088Middleware.h \
   ..\Bsp\inc\w25q64.h ..\Bsp\inc\can_bsp.h ..\Bsp\inc\uart_bsp.h \
-  ..\Bsp\inc\sysTimer.h ..\vofa+\vofa.h \
+  ..\Bsp\inc\sysTimer.h ..\vofa+\vofa.h ..\Bsp\inc\on_board_power.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\mavlink.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\common.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\protocol.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\mavlink_types.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\mavlink_helpers.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\checksum.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\mavlink_conversions.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_sys_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_system_time.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_ping.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_change_operator_control.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_change_operator_control_ack.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_auth_key.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_link_node_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_mode.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_param_request_read.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_param_request_list.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_param_value.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_param_set.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_raw_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_imu.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_raw_imu.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_raw_pressure.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_pressure.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_attitude.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_attitude_quaternion.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_local_position_ned.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_global_position_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_rc_channels_scaled.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_rc_channels_raw.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_servo_output_raw.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_request_partial_list.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_write_partial_list.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_item.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_request.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_set_current.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_current.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_request_list.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_count.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_clear_all.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_item_reached.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_ack.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_gps_global_origin.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_global_origin.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_param_map_rc.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_request_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_safety_set_allowed_area.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_safety_allowed_area.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_attitude_quaternion_cov.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_nav_controller_output.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_global_position_int_cov.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_local_position_ned_cov.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_rc_channels.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_request_data_stream.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_data_stream.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_manual_control.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_rc_channels_override.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mission_item_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_vfr_hud.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_command_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_command_long.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_command_ack.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_command_cancel.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_manual_setpoint.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_attitude_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_attitude_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_position_target_local_ned.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_position_target_local_ned.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_position_target_global_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_position_target_global_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_local_position_ned_system_global_offset.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_state.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_controls.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_rc_inputs_raw.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_actuator_controls.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_optical_flow.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_global_vision_position_estimate.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_vision_position_estimate.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_vision_speed_estimate.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_vicon_position_estimate.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_highres_imu.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_optical_flow_rad.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_sensor.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_sim_state.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_radio_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_file_transfer_protocol.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_timesync.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_camera_trigger.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_gps.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_optical_flow.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_hil_state_quaternion.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_imu2.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_request_list.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_entry.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_request_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_erase.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_log_request_end.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_inject_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps2_raw.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_power_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_serial_control.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_rtk.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps2_rtk.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_imu3.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_data_transmission_handshake.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_encapsulated_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_distance_sensor.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_terrain_request.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_terrain_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_terrain_check.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_terrain_report.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_pressure2.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_att_pos_mocap.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_actuator_control_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_actuator_control_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_altitude.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_resource_request.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_scaled_pressure3.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_follow_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_control_system_state.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_battery_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_autopilot_version.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_landing_target.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_fence_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_mag_cal_report.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_efi_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_estimator_status.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_wind_cov.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_input.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_gps_rtcm_data.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_high_latency.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_high_latency2.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_vibration.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_home_position.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_set_home_position.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_message_interval.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_extended_sys_state.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_adsb_vehicle.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_collision.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_v2_extension.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_memory_vect.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_debug_vect.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_named_value_float.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_named_value_int.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_statustext.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\.\mavlink_msg_debug.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\standard\standard.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\standard\..\protocol.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\standard\..\minimal\minimal.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\standard\..\minimal\..\protocol.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\common\..\standard\..\minimal\.\mavlink_msg_heartbeat.h \
+  ..\Middlewares\Third_Party\mavlink\mavlink\protocol.h \
   ..\TDT_Frame\Alg\inc\PID_Controller.h \
   ..\TDT_Frame\Alg\inc\Controller.h ..\TDT_Frame\Alg\inc\my_math.h

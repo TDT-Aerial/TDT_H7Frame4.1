@@ -227,7 +227,7 @@ _FbValuePtr::_FbValuePtr(double *fbValuePtr) : fbValuePtr(fbValuePtr), dataType(
 /**
   * @brief 构造器
   */
-Pid::Pid() : planNum(0), lastPlanIndex(-1), paramPtr(0), fbValuePtr(0)
+Pid::Pid() : Controller(), planNum(0), lastPlanIndex(-1), paramPtr(0), fbValuePtr(0)
 {
 }
 
@@ -236,7 +236,7 @@ Pid::Pid() : planNum(0), lastPlanIndex(-1), paramPtr(0), fbValuePtr(0)
   * @param[in] planNum pid参数指针
   * @note 自定义Pid时可以直接传入参数
   */
-Pid::Pid(int planNum) : planNum(planNum),
+Pid::Pid(int planNum) : Controller(), planNum(planNum),
 						lastPlanIndex(-1),
 						paramPtr(0),fbValuePtr(0)
 {
@@ -255,12 +255,14 @@ void Pid::setPlanNum(int planNum)
 	if(this->planNum == 0)
 	{
 		fbValuePtr = new _FbValuePtr[planNum];
+		
 		this->planNum = planNum;
 		return;
 	}
 	if(planNum == 0)
 	{
 		delete fbValuePtr;
+		
 		planNum = 0;
 		return;
 	}
@@ -371,6 +373,8 @@ float Pid::Calculate(double _setValue, double _fbValue, int planIndex, float *_r
 			result = LIMIT(result, -paramPtr[planIndex].resultMax, paramPtr[planIndex].resultMax);
 			//输出
 			*_result = result;
+			if (FfValuePtr != NULL)
+				result += *FfValuePtr;
 			return result;
 		}
 	}
@@ -422,7 +426,8 @@ float Pid::Calculate(double _setValue, double _fbValue, int planIndex, float *_r
 	
 	/* 总的输出 = 比例项的输出 + 积分项的输出 + 微分项的输出 */
 	result = paramPtr[planIndex].kp * error + paramPtr[planIndex].ki * integralError + paramPtr[planIndex].kd * ((1 - paramPtr[planIndex].advancedPara.DLPFIndex) * deltaError + paramPtr[planIndex].advancedPara.DLPFIndex * lastDeltaError);
-
+	if (FfValuePtr != NULL)
+		result += *FfValuePtr;
 	if (this->paramPtr[planIndex].positiveFBFlag == 1)
 	{
 		result *= -1;
@@ -432,6 +437,9 @@ float Pid::Calculate(double _setValue, double _fbValue, int planIndex, float *_r
 	result = LIMIT(result, -paramPtr[planIndex].resultMax, paramPtr[planIndex].resultMax);
 	//输出
 	*_result = result;
+	
+
+
 	return result;
 }
 

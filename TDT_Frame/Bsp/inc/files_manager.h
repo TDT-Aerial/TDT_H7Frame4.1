@@ -4,6 +4,7 @@
 #include "board.h"
 #include "RTOS_Task.h"
 
+#define MAX_FILE_NAME 100
 
 
 void File_Task_Entry(void const *argument);
@@ -30,7 +31,7 @@ private:
 	
 	static uint8_t root_dir_file_num;
 	static uint8_t root_dir_dir_num;
-	static char** files_name;
+	static char files_name[MAX_FILE_NAME];
 	static char** dir_name;
     // used in the FATFS
     FILINFO fno;

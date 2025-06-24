@@ -4,12 +4,16 @@
 #include "board.h"
 #include "CAN_Msg.h"
 #include "Controller.h"
+#include "OLED.h"
+#include <stdio.h>
+#include "filter.h"
 
 typedef struct
 {
 	int16_t raw_encoder;
 	int16_t raw_speed;
 	float speed_dps;
+	float speed_rpm;
 	int64_t total_encoder;
 	int16_t last_encoder;
 	float angle_f;
@@ -19,21 +23,31 @@ typedef struct
 	int32_t motor_round;			
 }motor_base_data;
 
-
+typedef enum
+{
+	motor_cur,
+	motor_spd,
+	motor_pos
+}CAN_MotorCtrlMode;
 
 
 
 class CAN_Motor : public CAN_RxMsg
 {
 public:
-	
-
-	static CAN_Motor** motorList;
+	static Graphics_Page motors_online_monitor;
+	BinLable MotorOnlineLable = BinLable();
+	static CAN_Motor* motorList[MAX_MOTOR_NUM];
 	static uint8_t CANMotorNum;
 	static void motorUpdate();
-	
+	static void motorDeforceHandler();
+	uint16_t onforce_period_tim = MOTOR_ONFORCE_PERIOD;
 	uint8_t onlineFlag = 0;
 	float current;
+	float speed;
+	float position;
+	float feedback_freq;
+	CAN_MotorCtrlMode ctrlMod = motor_cur;
 	void calc(uint8_t* data) override;
 	
 public:
@@ -43,7 +57,7 @@ public:
 	void setSpeedController(Controller* ctrl_){speedController = ctrl_;}
 	virtual void setPosition(float ang);
 	virtual void setSpeed(float speed);
-	virtual void setCurrent(float current_){this->current = H7_ctrBoard.deforceFlag?0:current_;}
+	virtual void setCurrent(float current_){this->ctrlMod = motor_cur; this->current = H7_ctrBoard.deforceFlag?0:current_;}
 	virtual void deforceExcute()
 	{
 		if (this->angleController != NULL)
@@ -55,6 +69,7 @@ public:
 	}
 	virtual void update(){}
 	virtual void onforceExcute (){}
+	virtual void offline_handler(){}
 
 	Controller* angleController = NULL;
 	Controller* speedController = NULL;
@@ -82,13 +97,17 @@ public:
 	const static uint16_t DJI_MotorTempLimit[3];
 	const static uint32_t DJI_CtrlMsgID[3];
 	static uint8_t DJI_Motor_Count;
-
-
+	static float ctrl_tim[2][3];
+	static float ctrl_freq[2][3];
+	static bool DJI_CtrlFrameMask[2][3];
 	static uint8_t currentData[2][3][8];//0:can1 1:can2 | 0:0x200 1:0x1fff 2:0x2ff|
-
+	MotorKalmanFilter m_kf = MotorKalmanFilter(0,0,0.01,0.01,0.02,0.1);
+	uint8_t first_recv = 1;
 
 	uint16_t getCurrentLimit(){return DJI_MotorCurrentLimit[this->motorType];}
 	uint16_t getSpeedLimit(){return DJI_MotorCurrentLimit[this->motorType];}
+	static uint16_t getCurrentLimit(DJI_MotorType type){return DJI_MotorCurrentLimit[type];}
+	static uint16_t getSpeedLimit(DJI_MotorType type){return DJI_MotorSpeedLimit[type];}
 	uint8_t DJI_Motor_ID;
 	DJI_MotorType motorType;
 	DJI_Motor(CAN_Port port_, uint32_t can_id_, DJI_MotorType motorType_) : CAN_Motor(port_, can_id_) , motorType(motorType_)
@@ -137,8 +156,8 @@ public:
 	
 };
 
-#define P_MIN -3.14f
-#define P_MAX 3.14f
+#define P_MIN -6.28f
+#define P_MAX 6.28f
 #define V_MIN -30.0f
 #define V_MAX 30.0f
 #define KP_MIN 0.0f
@@ -182,21 +201,23 @@ public:
         float pos_dps;
         float vel_rads;
         float vel_dps;
-        float toq_nm;   // µç»úÅ¤¾Ø
-        float tMos_c;   // Çý¶¯ÉÏMOSµÄÆ½¾ùÎÂ¶È
-        float tRotor_c; // µç»úÄÚ²¿ÏßÈ¦µÄÆ½¾ùÎÂ¶È
+        float toq_nm;   // ï¿½ï¿½ï¿½Å¤ï¿½ï¿½
+        float tMos_c;   // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½MOSï¿½ï¿½Æ½ï¿½ï¿½ï¿½Â¶ï¿½
+        float tRotor_c; // ï¿½ï¿½ï¿½ï¿½Ú²ï¿½ï¿½ï¿½È¦ï¿½ï¿½Æ½ï¿½ï¿½ï¿½Â¶ï¿½
         uint16_t offline_tim;
         uint8_t offline_flag;
     } canInfo;
 	uint32_t sendID;
+	uint8_t deforce_flag;
 	DM_Motor(uint32_t can_id_, uint32_t masterID_, CAN_Port port_) : CAN_Motor(port_, masterID_), sendID(can_id_)
 	{
 	}
 	uint8_t txData[8];
 	void mitCtrl(float p_des, float v_des, float kp, float kd, float t_ff);
     void saveZero();
-	
-	virtual void setCurrent(float current_){mitCtrl(0,0,0,0,current_);current = current_;}
+	void setPosition(float ang) override;
+	void setSpeed(float speed) override;
+	void setCurrent(float current_) override;
 	void calc(uint8_t* data) override;
 	void update() override;
 	void onforceExcute () override;

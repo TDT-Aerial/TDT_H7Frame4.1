@@ -7,8 +7,9 @@
 #include "TimeMatch.h"
 
 
-#define VIS_RECV_BUF_LEN 31
-#define VIS_SEND_BUF_LEN 26
+#define VIS_RECV_BUF_LEN 31//32ros 31old
+#define VIS_SEND_BUF_LEN 26//28ros 34old
+#define VIS_OFFLINE_TIM 500000
 //#define VIS_RECV_BUF_LEN 12
 //#define VIS_SEND_BUF_LEN 12
 #pragma pack(1)
@@ -43,6 +44,7 @@ typedef union
     struct
     {
         uint8_t frameHeader;           // 0xA5
+		//uint8_t type;				//ROS 5
                                        //  float yaw;               // 单位: 度
                                        //  float pitch;             // 单位: 度
                                        //  double sendTime;            // 发送信息时的时间
@@ -56,7 +58,7 @@ typedef union
          ******************************/
 
         uint8_t spinCommand : 1; // 是否是自转目标
-
+		//uint8_t colorVincible;		//ROS
 #ifdef SENTRY_CODE
         uint8_t changeSpeed : 1;
         uint8_t firegun : 1;
@@ -73,7 +75,7 @@ typedef union
 #endif
         /*******************************/
         uint8_t sentryCommand : 1; // 哨兵击打模式 0
-        uint8_t sniper_cmd : 1;
+        uint8_t sniperMode : 1;
         uint8_t buff_type : 1; // 0
 #ifdef DOUBLE_GUN
         uint8_t leftGun : 1;
@@ -82,7 +84,10 @@ typedef union
         float nominalBulletSpeed; // 标称弹速，即裁判系统限制的最高弹速
         float bulletSpeed;        // 实际弹速，即上一次发射的弹速
         int8_t offset;            // 1是pitch,2是yaw
+//		float yaw_offset;
+//		float pitch_offset;
         uint16_t CRC16CheckSum;
+		
     }vision_send_struct;
 
 } vision_send_data;
@@ -93,6 +98,7 @@ typedef union
     struct
     {
         uint8_t frameHeader; // 0xA5
+		//uint8_t type;		//ROS
         double recvTime;     // 单位:s
 
         float yaw;                 // 单位: 度 绝对yaw
@@ -128,6 +134,7 @@ typedef union
         int8_t newYawOffset;
         /*******************************/
         uint16_t CRC16CheckSum;
+		
     }vision_recv_struct;
 
 } vision_recv_data;
@@ -151,12 +158,15 @@ extern SerialPort::SerialPort_Config vision_port_config;
 
 class vision_port : public SerialPort
 {
-private:
+public:
     
     vision_recv_data vis_recv_dat;
 	vision_send_data vis_send_dat;
-	
-
+	float last_rx_time;
+    float rx_freq;
+	float last_tx_time;
+    float tx_freq;
+	uint8_t vis_online = 0;
 public:
     vision_port() : SerialPort(
 	{460800,&huart1,vis_recv_buf,
@@ -165,11 +175,21 @@ public:
 	, vision_dat_recv_task)
 	{
 		
-		this->serialPort_uartId = USBID_IN_FEATURE_LIST;			
+		//this->serialPort_uartId = USBID_IN_FEATURE_LIST;			
 	};
-    void SerialPort_Handler(uint8_t* data, uint8_t len) override;
+    void SerialPort_Handler(uint8_t* data, uint16_t len) override;
 	void SerialPort_Send() override;
+	
+	
 	float fixed_time = 0;
+	float imu_tim;
+	float tim_err;
+	float handle_tim;
+	float vis_send_yaw;
+	float vis_send_pit;
+	
+	
+	void vis_online_check();
 };
 
 extern vision_port board_vision;

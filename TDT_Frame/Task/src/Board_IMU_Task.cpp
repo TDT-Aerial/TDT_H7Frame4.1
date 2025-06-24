@@ -1,5 +1,6 @@
 #include "Board_IMU_Task.h"
 #include "vision_task.h"
+#include "my_math.h"
 
 imu_calc board_imu = imu_calc();
 
@@ -7,16 +8,25 @@ float gyro_dat_yaw;
 float gyro_dat_pitch;
 float gyro_dat_roll;
 float imu_tem;
-float *visionSendYaw, *visionSendPitch;
+
 uint32_t imu_task_buffer[IMU_TASK_SIZE];
+
+
 
 void Board_IMU_Task_Entry(void const *argument)
 {
 	osDelay(10);
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_4);
 	board_imu.offset_file.read(board_imu.IMU_Offset.data, sizeof(board_imu.IMU_Offset.data));
-
+	board_imu.ACC_OffsetLegalityCheck();
 	uint16_t init_tim = 0;
+	board_imu.acc_cali_voice[0] = {CROTCHET_LENGTH, 1, 0};
+	board_imu.acc_cali_voice[1] = {CROTCHET_LENGTH, 3, 0};
+	board_imu.acc_cali_end_voice[0] = {CROTCHET_LENGTH, 3, 0};
+	board_imu.acc_cali_end_voice[1] = {CROTCHET_LENGTH, 1, 0};
+	
+
+	
 	while (BMI088_init())
 	{
 		osDelay(100);
@@ -30,51 +40,50 @@ void Board_IMU_Task_Entry(void const *argument)
 	}
 	for (;;)
 	{
-		BMI088_read(board_imu.altitude_data.raw_gyro, board_imu.altitude_data.acc, &board_imu.imu_temp);
-		uint64_t readImuTime = sysTimer_getTimeUs();
-		gyro_dat_yaw = board_imu.altitude_data.raw_gyro[INS_YAW_ADDRESS_OFFSET];
-		gyro_dat_pitch = board_imu.altitude_data.raw_gyro[INS_PITCH_ADDRESS_OFFSET];
-		gyro_dat_roll = board_imu.altitude_data.raw_gyro[INS_ROLL_ADDRESS_OFFSET];
+		float readImuTime = sysTimer_getTimeS();
+		BMI088_read(board_imu.attitude_data.raw_gyro, board_imu.attitude_data.raw_acc, &board_imu.imu_temp);
+		readImuTime += sysTimer_getTimeS();
+		readImuTime /= 2;
+		gyro_dat_yaw = board_imu.attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET];
+		gyro_dat_pitch = board_imu.attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET];
+		gyro_dat_roll = board_imu.attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET];
 		if (board_imu.force_cali_flag)
 		{
 			for (uint8_t i = 0; i < 3; i++)
 			{
-				board_imu.altitude_data.gyro[i] = board_imu.altitude_data.raw_gyro[i];
+				board_imu.attitude_data.gyro[i] = board_imu.attitude_data.raw_gyro[i];
+				//board_imu.attitude_data.acc[i] = board_imu.attitude_data.raw_acc[i];
 			}
-
-			// board_imu.altitude_data.gyro[INS_YAW_ADDRESS_OFFSET] = board_imu.filter_lpf_50.Apply(board_imu.altitude_data.raw_gyro[INS_YAW_ADDRESS_OFFSET]);
 			board_imu.Cali_Gyro();
+		}
+		else if (board_imu.force_acc_cali_flag)
+		{
+			
+			board_imu.Cali_Acc();
 		}
 		else
 		{
-			board_imu.altitude_data.raw_gyro[INS_YAW_ADDRESS_OFFSET] -= board_imu.IMU_Offset.gyro_offset.yaw_gyro_offset;
-			board_imu.altitude_data.raw_gyro[INS_PITCH_ADDRESS_OFFSET] -= board_imu.IMU_Offset.gyro_offset.pitch_gyro_offset;
-			board_imu.altitude_data.raw_gyro[INS_ROLL_ADDRESS_OFFSET] -= board_imu.IMU_Offset.gyro_offset.roll_gyro_offset;
 
-			for (uint8_t i = 1; i < 3; i++)
-			{
-				board_imu.altitude_data.gyro[i] = board_imu.altitude_data.raw_gyro[i];
-			}
-
-			board_imu.altitude_data.gyro[INS_YAW_ADDRESS_OFFSET] = board_imu.filter_lpf_50.Apply(board_imu.altitude_data.raw_gyro[INS_YAW_ADDRESS_OFFSET]);
-			board_imu.AHRS_update(board_imu.altitude_data.imuQuat, board_imu.altitude_data.gyro, board_imu.altitude_data.acc);
-			board_imu.GetAngle(board_imu.altitude_data.imuQuat, board_imu.altitude_data.imuAngle + INS_YAW_ADDRESS_OFFSET, board_imu.altitude_data.imuAngle + INS_PITCH_ADDRESS_OFFSET, board_imu.altitude_data.imuAngle + INS_ROLL_ADDRESS_OFFSET);
+			board_imu.GYRO_Filter();
+			board_imu.ACC_Filter();
+			
+			board_imu.AHRS_update(board_imu.attitude_data.imuQuat, board_imu.attitude_data.gyro, board_imu.attitude_data.acc);
+			board_imu.GetAngle(board_imu.attitude_data.imuQuat, board_imu.attitude_data.imuAngle + INS_YAW_ADDRESS_OFFSET, board_imu.attitude_data.imuAngle + INS_PITCH_ADDRESS_OFFSET, board_imu.attitude_data.imuAngle + INS_ROLL_ADDRESS_OFFSET);
 			
 		}
 
-		visionSendYaw = &board_imu.altitude_data.imuAngle[INS_YAW_ADDRESS_OFFSET];
-		visionSendPitch = &board_imu.altitude_data.imuAngle[INS_PITCH_ADDRESS_OFFSET];
+		
 		board_imu.tempCtrl();
-
-		// vision
-		if (visionSendYaw != NULL && visionSendPitch != NULL)
-			vis_time_match.top(float(readImuTime) / 1e6f) << (vec2f({*visionSendYaw, *visionSendPitch}));
-
+		board_vision.vis_send_yaw = board_imu.attitude_data.imuAngle[INS_YAW_ADDRESS_OFFSET];
+		board_vision.vis_send_pit = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET];
+		board_vision.imu_tim = readImuTime;
 		board_vision.SerialPort_Send();
 		
 		osDelay(2);
 	}
 }
+
+
 
 imu_calc::imu_calc() : RTOS_Task(Board_IMU_Task_Entry, osPriorityHigh, IMU_TASK_SIZE, imu_task_buffer)
 {
@@ -82,15 +91,13 @@ imu_calc::imu_calc() : RTOS_Task(Board_IMU_Task_Entry, osPriorityHigh, IMU_TASK_
 	H7_ctrBoard.board_state += BOARD_IMU_INIT;
 
 	// some lpf to be selected for BMI088 IMU
-	filter_lpf_50.SetCutoffFreq(500, 50);
-	filter_lpf_100.SetCutoffFreq(500, 100);
-	filter_lpf_150.SetCutoffFreq(500, 150);
-	filter_lpf_200.SetCutoffFreq(500, 200);
-	filter_lpf_250.SetCutoffFreq(500, 250);
-	filter_lpf_300.SetCutoffFreq(500, 300);
-	filter_lpf_350.SetCutoffFreq(500, 350);
-	filter_lpf_400.SetCutoffFreq(500, 400);
-	filter_lpf_450.SetCutoffFreq(500, 450);
+	lpf_gyro_z.SetCutoffFreq(500, IMU_GYRO_Z_LPF);
+	lpf_gyro_x.SetCutoffFreq(500, IMU_GYRO_X_LPF);
+	lpf_gyro_y.SetCutoffFreq(500, IMU_GYRO_Y_LPF);
+	lpf_acc_x.SetCutoffFreq(500, IMU_ACC_X_LPF);
+	lpf_acc_y.SetCutoffFreq(500, IMU_ACC_Y_LPF);
+	lpf_acc_z.SetCutoffFreq(500, IMU_ACC_Z_LPF);
+
 }
 
 void imu_calc::AHRS_update(float quat[4], float gyro[3], float accel[3])
@@ -104,18 +111,141 @@ void imu_calc::GetAngle(float q[4], float *yaw, float *pitch, float *roll)
 	*pitch = asinf(-2.0f * (q[1] * q[3] - q[0] * q[2])) * 180 / 3.14;
 	*roll = atan2f(2.0f * (q[0] * q[1] + q[2] * q[3]), 2.0f * (q[0] * q[0] + q[3] * q[3]) - 1.0f) * 180 / 3.14;
 	
-	if (*yaw - this->altitude_data.last_yaw < - 300)
+	if (*yaw - this->attitude_data.last_yaw < - 300)
 	{
-		this->altitude_data.yaw_round++;
+		this->attitude_data.yaw_round++;
 	}
-	if (*yaw - this->altitude_data.last_yaw >   300)
+	if (*yaw - this->attitude_data.last_yaw >   300)
 	{
-		this->altitude_data.yaw_round--;
+		this->attitude_data.yaw_round--;
 	}
-	this->altitude_data.last_yaw = *yaw;
-	this->altitude_data.yaw_overRound = *yaw + this->altitude_data.yaw_round * 360;
+	this->attitude_data.last_yaw = *yaw;
+	this->attitude_data.yaw_overRound = *yaw + this->attitude_data.yaw_round * 360;
 }
 
+void imu_calc::ACC_Filter()
+{
+	attitude_data.acc[IMU_X_ADDRESS_OFFSET] = (attitude_data.raw_acc[IMU_X_ADDRESS_OFFSET] - this->IMU_Offset.gyro_offset.acc_x_offset)/this->IMU_Offset.gyro_offset.acc_x_factor;
+	attitude_data.acc[IMU_Y_ADDRESS_OFFSET] = (attitude_data.raw_acc[IMU_Y_ADDRESS_OFFSET] - this->IMU_Offset.gyro_offset.acc_y_offset)/this->IMU_Offset.gyro_offset.acc_y_factor;
+	attitude_data.acc[IMU_Z_ADDRESS_OFFSET] = (attitude_data.raw_acc[IMU_Z_ADDRESS_OFFSET] - this->IMU_Offset.gyro_offset.acc_z_offset)/this->IMU_Offset.gyro_offset.acc_z_factor;
+	
+
+#if IMU_USE_MAF_IF
+	attitude_data.acc[IMU_X_ADDRESS_OFFSET] = maf_acc_x.process(attitude_data.acc[IMU_X_ADDRESS_OFFSET]);
+	attitude_data.acc[IMU_Y_ADDRESS_OFFSET] = maf_acc_y.process(attitude_data.acc[IMU_Y_ADDRESS_OFFSET]);
+	attitude_data.acc[IMU_Z_ADDRESS_OFFSET] = maf_acc_z.process(attitude_data.acc[IMU_Z_ADDRESS_OFFSET]);
+#endif
+
+	attitude_data.acc[IMU_X_ADDRESS_OFFSET] = lpf_acc_x.Apply(attitude_data.acc[IMU_X_ADDRESS_OFFSET]);
+	attitude_data.acc[IMU_Y_ADDRESS_OFFSET] = lpf_acc_y.Apply(attitude_data.acc[IMU_Y_ADDRESS_OFFSET]);
+	attitude_data.acc[IMU_Z_ADDRESS_OFFSET] = lpf_acc_z.Apply(attitude_data.acc[IMU_Z_ADDRESS_OFFSET]);
+	
+	attitude_data.acc_m = sqrt(attitude_data.acc[IMU_X_ADDRESS_OFFSET]*attitude_data.acc[IMU_X_ADDRESS_OFFSET] +
+	attitude_data.acc[IMU_Y_ADDRESS_OFFSET]*attitude_data.acc[IMU_Y_ADDRESS_OFFSET] +
+	attitude_data.acc[IMU_Z_ADDRESS_OFFSET]*attitude_data.acc[IMU_Z_ADDRESS_OFFSET] );
+}
+
+void imu_calc::GYRO_Filter()
+{
+
+	attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET] = lpf_gyro_x.Apply(attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET]);
+	attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET] = lpf_gyro_y.Apply(attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET]);
+	attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET] = lpf_gyro_z.Apply(attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET]);
+
+#if IMU_USE_MAF_IF
+	attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET] = maf_gyro_x.process(attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET]);
+	attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET] = maf_gyro_y.process(attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET]);
+	attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET] = maf_gyro_z.process(attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET]);
+
+#endif
+
+	
+#if IMU_DEATH_ZOOM_IF
+	attitude_data.gyro[IMU_X_ADDRESS_OFFSET] = DEATH_ZOOM(attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.pitch_gyro_offset, IMU_DEATH_ZOOM);
+	attitude_data.gyro[IMU_Y_ADDRESS_OFFSET] = DEATH_ZOOM(attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.roll_gyro_offset, IMU_DEATH_ZOOM);
+	attitude_data.gyro[IMU_Z_ADDRESS_OFFSET] = DEATH_ZOOM(attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.yaw_gyro_offset, IMU_DEATH_ZOOM);
+#else
+	board_imu.attitude_data.gyro[IMU_Z_ADDRESS_OFFSET] = board_imu.attitude_data.raw_gyro[IMU_Z_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.yaw_gyro_offset;
+	board_imu.attitude_data.gyro[IMU_X_ADDRESS_OFFSET] = board_imu.attitude_data.raw_gyro[IMU_X_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.pitch_gyro_offset;
+	board_imu.attitude_data.gyro[IMU_Y_ADDRESS_OFFSET] = board_imu.attitude_data.raw_gyro[IMU_Y_ADDRESS_OFFSET] - board_imu.IMU_Offset.gyro_offset.roll_gyro_offset;
+#endif
+}
+
+
+void imu_calc::Cali_Acc()
+{
+	static uint16_t cali_tim = 0;
+	static float acc_sum[3];
+
+	if (cali_tim == IMU_CALI_TIM)
+	{
+		board_led.playMusic(board_imu.acc_cali_end_voice, 2);
+		
+		for (uint8_t i = 0; i < 3; i++)
+		{
+			acc_cali_data[i][this->acc_cali_index] = acc_sum[i] / (cali_tim - (float)IMU_ACC_CALI_PRE_TIM);
+		}
+		this->acc_cali_index ++;
+		cali_tim = 0;
+		if (this->acc_cali_index == 6)
+		{
+			
+			for (uint8_t i = 0; i < 6; i++)
+			{
+				K[i][0] = acc_cali_data[IMU_Y_ADDRESS_OFFSET][i] * acc_cali_data[IMU_Y_ADDRESS_OFFSET][i];
+				K[i][1] = acc_cali_data[IMU_Z_ADDRESS_OFFSET][i] * acc_cali_data[IMU_Z_ADDRESS_OFFSET][i];
+				K[i][2] = acc_cali_data[IMU_X_ADDRESS_OFFSET][i];
+				K[i][3] = acc_cali_data[IMU_Y_ADDRESS_OFFSET][i];
+				K[i][4] = acc_cali_data[IMU_Z_ADDRESS_OFFSET][i];
+				K[i][5] =  1;
+				
+				Y[i][0] = -acc_cali_data[IMU_X_ADDRESS_OFFSET][i] * acc_cali_data[IMU_X_ADDRESS_OFFSET][i];
+			}
+			Matrix<6, 6> K_Mat = Matrix(K);
+			
+			Matrix<6, 1> Y_Mat = Matrix(Y);
+			X_Mat = (K_Mat.transpose()*K_Mat).inv()*K_Mat.transpose()*Y_Mat;
+			this->IMU_Offset.gyro_offset.acc_x_offset = -X_Mat.data[2][0]/2;
+			this->IMU_Offset.gyro_offset.acc_y_offset = -X_Mat.data[3][0]/(2 * X_Mat.data[0][0]);
+			this->IMU_Offset.gyro_offset.acc_z_offset = -X_Mat.data[4][0]/(2 * X_Mat.data[1][0]);
+			this->IMU_Offset.gyro_offset.acc_x_factor = my_sqrt(this->IMU_Offset.gyro_offset.acc_x_offset* this->IMU_Offset.gyro_offset.acc_x_offset +
+				 X_Mat.data[0][0]*this->IMU_Offset.gyro_offset.acc_y_offset*this->IMU_Offset.gyro_offset.acc_y_offset + 
+					 X_Mat.data[1][0]*this->IMU_Offset.gyro_offset.acc_z_offset*this->IMU_Offset.gyro_offset.acc_z_offset -
+						 X_Mat.data[5][0]) / IMU_LOCAL_G;
+			this->IMU_Offset.gyro_offset.acc_y_factor = my_sqrt(this->IMU_Offset.gyro_offset.acc_x_factor * this->IMU_Offset.gyro_offset.acc_x_factor /  X_Mat.data[0][0]);
+			this->IMU_Offset.gyro_offset.acc_z_factor = my_sqrt(this->IMU_Offset.gyro_offset.acc_x_factor * this->IMU_Offset.gyro_offset.acc_x_factor /  X_Mat.data[1][0]);
+			force_acc_cali_flag = 0;
+			imu_state = IMU_INIT_OK;
+			H7_ctrBoard.board_state -= BOARD_IMU_CALI;
+			this->acc_cali_index = 0;
+		}
+		
+	}
+	else
+	{
+		if (cali_tim == IMU_ACC_CALI_PRE_TIM)
+		{
+			board_led.playMusic(board_imu.acc_cali_voice, 2);
+		}
+		if (cali_tim >= IMU_ACC_CALI_PRE_TIM)
+		{
+			for (uint8_t i = 0; i < 3; i++)
+			{
+				acc_sum[i] += attitude_data.raw_acc[i];
+			}
+		}
+		else
+		{
+			for (uint8_t i = 0; i < 3; i++)
+			{
+				acc_sum[i] = 0;
+			}
+		}
+		H7_ctrBoard.board_state |= BOARD_IMU_CALI;
+		imu_state = IMU_CALI;
+		cali_tim++;
+	}
+}
 void imu_calc::Cali_Gyro()
 {
 	static uint16_t cali_tim = 0;
@@ -123,9 +253,9 @@ void imu_calc::Cali_Gyro()
 
 	if (cali_tim == IMU_CALI_TIM)
 	{
-		IMU_Offset.gyro_offset.pitch_gyro_offset = gyro_sum[INS_PITCH_ADDRESS_OFFSET] / cali_tim;
-		IMU_Offset.gyro_offset.yaw_gyro_offset = gyro_sum[INS_YAW_ADDRESS_OFFSET] / cali_tim;
-		IMU_Offset.gyro_offset.roll_gyro_offset = gyro_sum[INS_ROLL_ADDRESS_OFFSET] / cali_tim;
+		IMU_Offset.gyro_offset.pitch_gyro_offset = gyro_sum[IMU_X_ADDRESS_OFFSET] / cali_tim;
+		IMU_Offset.gyro_offset.yaw_gyro_offset = gyro_sum[IMU_Z_ADDRESS_OFFSET] / cali_tim;
+		IMU_Offset.gyro_offset.roll_gyro_offset = gyro_sum[IMU_Y_ADDRESS_OFFSET] / cali_tim;
 		force_cali_flag = 0;
 		imu_state = IMU_INIT_OK;
 		H7_ctrBoard.board_state -= BOARD_IMU_CALI;
@@ -145,10 +275,26 @@ void imu_calc::Cali_Gyro()
 		H7_ctrBoard.board_state |= BOARD_IMU_CALI;
 		for (uint8_t i = 0; i < 3; i++)
 		{
-			gyro_sum[i] += altitude_data.gyro[i];
+			gyro_sum[i] += attitude_data.gyro[i];
 		}
 
 		cali_tim++;
+	}
+}
+
+void imu_calc::ACC_OffsetLegalityCheck()
+{
+	if (IMU_Offset.gyro_offset.acc_x_factor==0)
+	{
+		IMU_Offset.gyro_offset.acc_x_factor = 1;
+	}
+	if (IMU_Offset.gyro_offset.acc_y_factor==0)
+	{
+		IMU_Offset.gyro_offset.acc_y_factor = 1;
+	}
+	if (IMU_Offset.gyro_offset.acc_z_factor==0)
+	{
+		IMU_Offset.gyro_offset.acc_z_factor = 1;
 	}
 }
 

@@ -35,7 +35,7 @@ typedef struct
 {
     /* data */
     uint8_t *data;      //the pointer of the buffer to recv the msg
-    uint8_t len;        //the max length of the msg
+    uint16_t len;        //the max length of the msg
     uint8_t recv_len;   //the length of the msg
 }usart_mail;            //about the msg received
 
@@ -51,6 +51,9 @@ typedef struct
     /*RTOS*/
 	osSemaphoreDef_t uart_semaphore_def;
 	osSemaphoreId uart_semaphore;
+	
+	osSemaphoreDef_t uart_tx_semaphore_def;
+	osSemaphoreId uart_tx_semaphore;
     
     
 
@@ -61,18 +64,18 @@ uint8_t huart_ptr_to_id(UART_HandleTypeDef *huartx_);
 
 uint8_t huart_ptr_to_id(UART_HandleTypeDef *huartx_);
 
-void usart_port_init(uint32_t baud_rate, UART_HandleTypeDef *huartx_, uint8_t *buf_ptr, uint8_t buf_len);
+void usart_port_init(uint32_t baud_rate, UART_HandleTypeDef *huartx_, uint8_t *buf_ptr, uint16_t buf_len);
 
 void USART_Port_Wait(uint8_t usart_id);
 
-void USART_Port_Send(uint8_t usart_id, uint8_t *buf, uint8_t len);
+void USART_Port_Send(uint8_t usart_id, uint8_t *buf, uint16_t len);
 
 void USB_Port_Wait();
 
-void USB_Port_Send(uint8_t* buf, uint8_t len);
+void USB_Port_Send(uint8_t* buf, uint16_t len);
 
 void USB_printf(char* format, ...);
 
-void USB_Port_Init(uint8_t *buf_ptr, uint8_t buf_len);
+void USB_Port_Init(uint8_t *buf_ptr, uint16_t buf_len);
 
 #endif /*__UART_BSP_H__ */

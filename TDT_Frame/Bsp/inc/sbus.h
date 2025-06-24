@@ -10,6 +10,8 @@ class RC : public RTOS_Task
 {
 private:
 	inline float my_deathzoom_sbus(float xx, float zoom = SBUS_DEATH_ZOOM);
+	uint16_t sbus_msg_num = 0;
+	uint16_t dbus_msg_num = 0;
 
 public:
 	static uint8_t rx_buff[BUFF_SIZE]; // SBUS接收缓存区
@@ -51,7 +53,11 @@ public:
 			SWPos SWC;
 			SWPos SWD;
 		} sbus_joy;
-
+		struct 
+		{
+			float x;
+			float y;
+		}mouse;
 		struct
 		{
 			/* VAR VALUE */
@@ -104,9 +110,12 @@ public:
 		   };
 
 public:
+	float last_recv_time;
+	float freq;
+	uint8_t protocol_judg(uint8_t *buf);
 	void rc_init();
-	void dbus_frame_parse(remoter_t *remoter, uint8_t *buf);
-	void sbus_frame_parse(remoter_t *remoter, uint8_t *buf);
+	void dbus_frame_parse(uint8_t *buf);
+	void sbus_frame_parse(uint8_t *buf);
 	void remoter_online_check();
 };
 

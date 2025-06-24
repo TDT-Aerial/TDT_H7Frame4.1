@@ -3,6 +3,14 @@
 #include "main.h"
 #include "fdcan.h"
 
+
+
+extern float can1_send_tim ;
+extern float can1_send_freq;
+extern uint64_t can1_send_num ;
+extern float can2_send_tim ;
+extern float can2_send_freq;
+extern uint64_t can2_send_num ;
 void can_bsp_init(void);
 void can_filter_init(void);
 uint8_t fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data, uint32_t len);

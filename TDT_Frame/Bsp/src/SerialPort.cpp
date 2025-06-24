@@ -21,6 +21,7 @@ void SerialPort::SerialPort_Begin()
 void SerialPort::SerialPort_Wait()
 {
     USART_Port_Wait(serialPort_uartId);
+	this->SerialPort_Handler(this->Port_config.rx_buff, usart_features_list[serialPort_uartId].usartMail.recv_len);
 }
 
 void SerialPort::SerialPort_Send()

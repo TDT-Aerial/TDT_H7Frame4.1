@@ -22,6 +22,7 @@ float PID_Ctrl::ki_calc()
 {
 	
 	this->i_err += 0.5 * (this->err + this->last_err) * this->d_t_s;
+	this->i_err = LIMIT_MIN_MAX(this->i_err, -i_max, i_max);
 	this->ki_out = this->ki * this->i_err;
 	return this->ki_out;
 }
@@ -36,6 +37,7 @@ float PID_Ctrl::kd_calc()
 
 float PID_Ctrl::Calc(float target_)
 {
+	this->now_fb = *this->fb_value;
 	this->target = target_;
 	this->err = this->target - *this->fb_value;
 	
@@ -46,15 +48,21 @@ float PID_Ctrl::Calc(float target_)
 	
 	
 	float tmp_result = this->kp_calc() + this->ki_calc() + this->kd_calc();
-	this->result = LIMIT_MIN_MAX(tmp_result, -this->result_max, this->result_max);
+	
+	
+	tmp_result = LIMIT_MIN_MAX(tmp_result, -this->result_max, this->result_max);
+	this->result = reversed_output?-tmp_result:tmp_result;
 	
 	return this->result;
 }
 
 void PID_Ctrl::reset()
 {
+	this->last_err = 0;
+	this->d_err = 0;
 	this->i_err = 0;
 	this->ki_out = 0;
+	this->kd_out = 0;
 	this->result = 0;
-	this->last_sys_time_s = sysTimer_getTimeS();
+	//this->last_sys_time_s = sysTimer_getTimeS();
 }

@@ -1,5 +1,13 @@
 #include "can_bsp.h"
+#include "sysTimer.h"
 
+
+float can1_send_tim = 0;
+float can1_send_freq;
+uint64_t can1_send_num = 0;
+float can2_send_tim = 0;
+float can2_send_freq;
+uint64_t can2_send_num = 0;
 /**
 ************************************************************************
 * @brief:      	can_bsp_init(void)
@@ -91,8 +99,35 @@ uint8_t fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data
   TxHeader.TxEventFifoControl = FDCAN_NO_TX_EVENTS;										// 用于发送事件FIFO控制, 不存储 
   TxHeader.MessageMarker = 0x00; 			// 用于复制到TX EVENT FIFO的消息Maker来识别消息状态，范围0到0xFF                
     
+	
+	if (hfdcan == &hfdcan1)
+	  {
+		can1_send_freq = 1/(sysTimer_getHalTimeS() - can1_send_tim);
+		can1_send_tim = sysTimer_getHalTimeS();
+	  }
+	  else
+	  {
+		can2_send_freq = 1/(sysTimer_getHalTimeS() - can2_send_tim);
+		can2_send_tim = sysTimer_getHalTimeS();
+	  }
+	
+	if (hfdcan == &hfdcan1)
+	  {
+		can1_send_num++;
+	  }
+	  else
+	  {
+		  can2_send_num++;
+	  }
+	
   if(HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &TxHeader, data)!=HAL_OK) 
+  {
+	  
+	  
+	  delay_us(110);
 		return 1;//发送
+  }
+  delay_us(110);
 	return 0;	
 }
 ///**

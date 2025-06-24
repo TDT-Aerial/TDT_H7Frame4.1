@@ -7,7 +7,7 @@
 class RTOS_Task
 {
 public:
-	static RTOS_Task** taskList;
+	static RTOS_Task* taskList[MAX_TASK_NUM];
 	static uint8_t task_num;
 	typedef enum
 	{
@@ -33,6 +33,7 @@ public:
 
 	
 	virtual void taskInit(){return;}
+	void taskStart(){TaskHandle = osThreadCreate(&task, NULL);}
 	void taskSuspend();
 	void taskResume();
 };

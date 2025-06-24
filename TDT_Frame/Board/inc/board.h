@@ -43,9 +43,11 @@ extern "C"
 #include "uart_bsp.h"
 #include "sysTimer.h"
 #include "vofa.h"
+#include "on_board_power.h"
+#include "bsp_user_key.h"
 /**/
 
-
+#include "mavlink.h"
 #ifdef __cplusplus
 }
 #endif	
@@ -75,17 +77,23 @@ extern "C"
 #define BOARD_FS_INIT							0x0F
 
 //Size of Each RTOS Task
+#define MAX_TASK_NUM 							20
 //FRAME TASKS
 #define LED_TASK_BUF_SIZE						256
 #define SBUS_TASK_BUF_SIZE 						512
 #define SERIAL_PORT_TASK_SIZE 					128
 #define IMU_TASK_SIZE 							1024			
 #define FILE_SYSTEM_TASK_SIZE 					4096 // 4K
+#define	MOTOR_TASK_SIZE							256
 //CUSTOM TASKS
 #define TEST_TASK_SIZE 							512
 #define CHASSIS_TASK_SIZE 						1024
 #define UAV_TASK_BUFF_SIZE 						512
+#define GUN_TASK_SIZE 							512
+#define DART_TASK_SIZE 							1024
+#define UAV_GIMBAL_TASK_SIZE 1024
 
+#define BOARD_FS_CLEAN 0
 #define REMOTER_USED 0x01
 //REMOTER SETTINGS
 //CHANNEL SETTIONS FOR SBUS REMOTERS
@@ -94,10 +102,10 @@ extern "C"
 #define UAV_SBUS_ELE_CH 2-1
 #define UAV_SBUS_RUB_CH 4-1
 //CHANNEL SETTINGS FOR DBUS REMOTERS
-#define UAV_DBUS_THR_CH 3-1
+#define UAV_DBUS_THR_CH 4-1
 #define UAV_DBUS_AIL_CH 1-1
 #define UAV_DBUS_ELE_CH 2-1
-#define UAV_DBUS_RUB_CH 4-1
+#define UAV_DBUS_RUB_CH 3-1
 //CHANNEL SETTINGS FOR OTHER REMOTERS
 #define UAV_THR_CH 3-1
 #define UAV_AIL_CH 1-1
@@ -122,16 +130,23 @@ extern "C"
 #define SBUS_OUTTIME_THREHOLD 100000//us
 //SWITCH FOR MOUDLES
 #define UAV_ERR_HANDLER 0
-#define UAV_CHASSIS_IF 1 //use the normal chassis mode
+#define UAV_CHASSIS_IF 0 //use the normal chassis mode
 #define UAV_QUAD_IF 0       //if use quad mode
-#define MICO_FLOW_IF 1
-
+#define MICO_FLOW_IF 0
+#define OLED_TASK_IF 0
+#define DART_TASK_IF 0
+#define GUN_TASK_IF 1
+#define GIMBAL_TASK_IF 1
 //CAN MOTORS
 #define MOTOR_OFFLINE_THRESHOLD 10000//us
+#define MOTOR_ONFORCE_PERIOD 100
+#define MAX_MOTOR_NUM 16
 
-
+#define HIGH_THR 2000
+#define LOW_THR 1010
+#define RST_THR 1000
 #define LIMIT_MIN_MAX(x,min,max) (x) = (((x)<=(min))?(min):(((x)>=(max))?(max):(x)))
-
+#define DEATH_ZOOM(x,death_zoom) (ABS(x)<death_zoom)?0:x
 /**
  * @note :ENU
 */
@@ -141,6 +156,13 @@ typedef struct
     float y;//ROLL
     float z;//YAW
 }vec3D;
+
+
+//void* operator new(std::size_t size);
+
+
+//void operator delete(void* ptr) noexcept ;
+
 
 
 class Cycle
@@ -161,11 +183,13 @@ public:
 	uint8_t board_state_err;	//主控错误代码
 	uint8_t board_state;		//主控状态
 	uint8_t force_reboot;		//强行重启
-	uint8_t deforceFlag = 1;		//脱力标识符	0上力/1脱力
+	uint8_t deforceFlag = REMOTER_USED;		//脱力标识符	0上力/1脱力
 	uint8_t initOk = 0;
 	float sysTickTime;
-
-
+	float pw_voltage;
+	float can1_tx_freq;
+	float can2_tx_freq;
+	KeyState board_key;
 	board(){};
 	void init();
 	void suspendAllTasks();

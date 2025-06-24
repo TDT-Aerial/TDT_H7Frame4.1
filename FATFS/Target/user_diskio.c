@@ -42,9 +42,9 @@
 /* Private variables ---------------------------------------------------------*/
 /* Disk status */
 static volatile DSTATUS Stat = STA_NOINIT;
-#define FLASH_SECTOR_SIZE 	(4096/FLASH_BLOCK_SIZE)
-#define  FLASH_SECTOR_COUNT    ((12*1024*1024)/FLASH_SECTOR_SIZE)//12µÄµ¥Î»ÊÇMB
-#define FLASH_BLOCK_SIZE   	    (8)     	    
+#define MY_MY_FLASH_SECTOR_SIZE 	(4096/MY_FLASH_BLOCK_SIZE)
+#define  MY_FLASH_SECTOR_COUNT    ((12*1024*1024)/MY_MY_FLASH_SECTOR_SIZE)//12ï¿½Äµï¿½Î»ï¿½ï¿½MB
+#define MY_FLASH_BLOCK_SIZE   	    (8)     	    
 /* USER CODE END DECL */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -131,7 +131,7 @@ DRESULT USER_read (
 	
 	
 	
-	if(!count)return RES_PARERR; //count²»ÄÜµÈÓÚ0£¬·ñÔò·µ»Ø²ÎÊý´íÎó
+	if(!count)return RES_PARERR; //countï¿½ï¿½ï¿½Üµï¿½ï¿½ï¿½0ï¿½ï¿½ï¿½ï¿½ï¿½ò·µ»Ø²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	for(; count > 0; count--)
 	{
 		if (OSPI_W25Qxx_ReadBuffer(buff, sector<<12, count<<12) == W25Qxx_ERROR_TRANSMIT)
@@ -139,7 +139,7 @@ DRESULT USER_read (
 			res = RES_ERROR;
 		}
 		sector++;
-		buff += FLASH_SECTOR_SIZE;
+		buff += MY_MY_FLASH_SECTOR_SIZE;
 		
 	}
     
@@ -169,12 +169,12 @@ DRESULT USER_write (
     DRESULT res = RES_OK;
 	
 //	uint8_t tmp[512];
-//	OSPI_W25Qxx_SectorErase(sector * FLASH_SECTOR_SIZE);
+//	OSPI_W25Qxx_SectorErase(sector * MY_MY_FLASH_SECTOR_SIZE);
 	
 	OSPI_W25Qxx_SectorErase(sector << 12);
 	
 	
-	if(!count)return res; //count²»ÄÜµÈÓÚ0£¬·ñÔò·µ»Ø²ÎÊý´íÎó
+	if(!count)return res; //countï¿½ï¿½ï¿½Üµï¿½ï¿½ï¿½0ï¿½ï¿½ï¿½ï¿½ï¿½ò·µ»Ø²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
        for(; count > 0; count--)
         {
 			
@@ -184,7 +184,7 @@ DRESULT USER_write (
 				res = RES_ERROR;
 			}
             sector++;
-            buff += FLASH_SECTOR_SIZE;
+            buff += MY_MY_FLASH_SECTOR_SIZE;
                
         }
 
@@ -213,15 +213,15 @@ DRESULT USER_ioctl (
     {
         case CTRL_SYNC :
             break;
-        /* ÉÈÇøÊýÁ¿£º1536*4096/1024/1024=6(MB) */
+        /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½1536*4096/1024/1024=6(MB) */
         case GET_SECTOR_COUNT:
           *(DWORD * )buff = 1536;		
             break;
-        /* ÉÈÇø´óÐ¡  */
+        /* ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¡  */
         case GET_SECTOR_SIZE :
           *(WORD * )buff = 4096;
             break;
-        /* Í¬Ê±²Á³ýÉÈÇø¸öÊý */
+        /* Í¬Ê±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ */
         case GET_BLOCK_SIZE :
           *(DWORD * )buff = 1;
             break;        

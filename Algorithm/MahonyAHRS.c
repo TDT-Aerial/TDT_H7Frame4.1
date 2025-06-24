@@ -197,7 +197,7 @@ void MahonyAHRSupdateIMU(float q[4], float gx, float gy, float gz, float ax, flo
 		}
 
 		// Apply proportional feedback
-		gx += twoKp * halfex;
+		gx += twoKp * halfex;   
 		gy += twoKp * halfey;
 		gz += twoKp * halfez;
 	}

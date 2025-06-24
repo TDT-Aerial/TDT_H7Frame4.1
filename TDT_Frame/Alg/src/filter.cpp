@@ -216,6 +216,103 @@ double Kf::KalmanFilter(const double ResrcData,double ProcessNoise_Q,double Meas
 }
 
 
+// 构造函数定义
+MotorKalmanFilter::MotorKalmanFilter(double initial_angle, double initial_speed,
+                                     double angle_noise_var, double speed_noise_var,
+                                     double obs_angle_noise_var, double obs_speed_noise_var)
+{
+    // 初始化状态估计
+    x_hat[0] = initial_angle;
+    x_hat[1] = initial_speed;
+
+    // 状态协方差矩阵初始化
+    P[0][0] = 1.0;  P[0][1] = 0.0;
+    P[1][0] = 0.0;  P[1][1] = 1.0;
+
+    // 过程噪声协方差矩阵
+    generateQMatrix(angle_noise_var, speed_noise_var);
+
+    // 观测噪声协方差矩阵
+    generateRMatrix(obs_angle_noise_var, obs_speed_noise_var);
+}
+
+// 生成过程噪声矩阵 Q
+void MotorKalmanFilter::generateQMatrix(double angle_noise_var, double speed_noise_var)
+{
+    Q[0][0] = angle_noise_var; Q[0][1] = 0.0;
+    Q[1][0] = 0.0; Q[1][1] = speed_noise_var;
+}
+
+// 生成观测噪声矩阵 R
+void MotorKalmanFilter::generateRMatrix(double obs_angle_noise_var, double obs_speed_noise_var)
+{
+    R[0][0] = obs_angle_noise_var; R[0][1] = 0.0;
+    R[1][0] = 0.0; R[1][1] = obs_speed_noise_var;
+}
+
+// 将编码器值转换为角度（每圈8191个编码器值）
+double MotorKalmanFilter::encoderValueToAngle(int16_t encoder_value) const
+{
+    const double ENCODER_RESOLUTION = 8191.0;
+    const double TWO_PI = 2.0 * 3.141592653589793;
+    return (static_cast<double>(encoder_value) / ENCODER_RESOLUTION) * TWO_PI;
+}
+
+// 将速度从rpm转换为弧度每秒
+double MotorKalmanFilter::speedToRadPerSec(int16_t speed) const
+{
+    const double TWO_PI = 2.0 * 3.141592653589793;
+    return (static_cast<double>(speed) * TWO_PI / 60.0);
+}
+
+// 卡尔曼滤波步骤
+void MotorKalmanFilter::filterStep(int16_t encoder_value, int16_t speed)
+{
+   // 将编码器值转换为角度和速度
+	// 将编码器值转换为角度和速度
+	double angle = encoderValueToAngle(encoder_value);
+	double angular_speed = speedToRadPerSec(speed);
+
+	float dt = sysTimer_getTimeS() - last_tim;
+	last_tim = sysTimer_getTimeS();
+	if (dt < 0.0005)
+	{
+		dt = 0.001;
+	}
+	
+	// 预测步骤
+	x_hat_minus[0] = x_hat[0] + x_hat[1] * dt;  // 角度预测，dt = 0.01秒
+	x_hat_minus[1] = x_hat[1];  // 速度预测
+
+	// 更新协方差矩阵预测
+	P_minus[0][0] = P[0][0] + P[0][1] * 0.01 + P[1][0] * 0.01;
+	P_minus[0][1] = P[0][1];
+	P_minus[1][0] = P[1][0];
+	P_minus[1][1] = P[1][1] + Q[1][1] * 0.01;
+
+	// 计算S（加权协方差）
+	double S = H_matrix[0][0] * P_minus[0][0] + H_matrix[0][1] * P_minus[1][0] + R[0][0];
+
+	// 计算卡尔曼增益K
+	K[0][0] = P_minus[0][0] * H_matrix[0][0] / S;
+	K[1][0] = P_minus[1][1] * H_matrix[0][0] / S;  // 只需要 K[1][0]，而不是 K[1][1]
+
+	// 观测值
+	z[0] = angle;           // 角度观测值
+	z[1] = angular_speed;   // 角速度观测值
+
+	// 更新状态估计
+	x_hat[0] = x_hat_minus[0] + K[0][0] * (z[0] - (H_matrix[0][0] * x_hat_minus[0] + H_matrix[0][1] * x_hat_minus[1]));
+	x_hat[1] = x_hat_minus[1] + K[1][0] * (z[1] - (H_matrix[1][0] * x_hat_minus[0] + H_matrix[1][1] * x_hat_minus[1]));
+
+	// 更新协方差矩阵
+	double I_KH[2][2] = {{1 - K[0][0] * H_matrix[0][0], -K[0][0] * H_matrix[0][1]},
+						 {-K[1][0] * H_matrix[1][0], 1 - K[1][0] * H_matrix[1][1]}};
+
+	P[0][0] = I_KH[0][0] * P_minus[0][0] + I_KH[0][1] * P_minus[1][0];
+	P[0][1] = I_KH[0][0] * P_minus[0][1] + I_KH[0][1] * P_minus[1][1];
+	P[1][0] = I_KH[1][0] * P_minus[0][0] + I_KH[1][1] * P_minus[1][0];
+	P[1][1] = I_KH[1][0] * P_minus[0][1] + I_KH[1][1] * P_minus[1][1];
 
 
-
+}

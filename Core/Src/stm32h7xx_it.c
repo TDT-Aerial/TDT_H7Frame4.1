@@ -216,9 +216,9 @@ void DMA1_Stream1_IRQHandler(void)
   /* USER CODE END DMA1_Stream1_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_uart5_rx);
   /* USER CODE BEGIN DMA1_Stream1_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart5,
-                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.len * 2); // 接收完毕后重�??
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart5,
+//                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.len * 2); // 接收完毕后重�??
   /* USER CODE END DMA1_Stream1_IRQn 1 */
 }
 
@@ -232,9 +232,9 @@ void DMA1_Stream2_IRQHandler(void)
   /* USER CODE END DMA1_Stream2_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_uart7_rx);
   /* USER CODE BEGIN DMA1_Stream2_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart7,
-                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart7,
+//                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END DMA1_Stream2_IRQn 1 */
 }
 
@@ -262,9 +262,9 @@ void DMA1_Stream4_IRQHandler(void)
   /* USER CODE END DMA1_Stream4_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_usart1_rx);
   /* USER CODE BEGIN DMA1_Stream4_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,
-                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,
+//                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END DMA1_Stream4_IRQn 1 */
 }
 
@@ -362,9 +362,9 @@ void USART1_IRQHandler(void)
   /* USER CODE END USART1_IRQn 0 */
   HAL_UART_IRQHandler(&huart1);
   /* USER CODE BEGIN USART1_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,
-                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart1,
+//                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U1ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END USART1_IRQn 1 */
 }
 
@@ -420,9 +420,9 @@ void UART5_IRQHandler(void)
   /* USER CODE END UART5_IRQn 0 */
   HAL_UART_IRQHandler(&huart5);
   /* USER CODE BEGIN UART5_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart5,
-                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.len * 2); // 接收完毕后重�??
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart5,
+//                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U5ID_IN_FEATURE_LIST].usartMail.len * 2); // 接收完毕后重�??
   /* USER CODE END UART5_IRQn 1 */
 }
 
@@ -464,9 +464,9 @@ void DMA2_Stream2_IRQHandler(void)
   /* USER CODE END DMA2_Stream2_IRQn 0 */
   HAL_DMA_IRQHandler(&hdma_usart10_rx);
   /* USER CODE BEGIN DMA2_Stream2_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart10,
-                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart10,
+//                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END DMA2_Stream2_IRQn 1 */
 }
 
@@ -564,9 +564,9 @@ void UART7_IRQHandler(void)
   /* USER CODE END UART7_IRQn 0 */
   HAL_UART_IRQHandler(&huart7);
   /* USER CODE BEGIN UART7_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart7,
-                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart7,
+//                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U7ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END UART7_IRQn 1 */
 }
 
@@ -651,9 +651,9 @@ void USART10_IRQHandler(void)
   /* USER CODE END USART10_IRQn 0 */
   HAL_UART_IRQHandler(&huart10);
   /* USER CODE BEGIN USART10_IRQn 1 */
-  HAL_UARTEx_ReceiveToIdle_DMA(&huart10,
-                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.data,
-                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.len * 2);
+//  HAL_UARTEx_ReceiveToIdle_DMA(&huart10,
+//                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.data,
+//                               usart_features_list[U10ID_IN_FEATURE_LIST].usartMail.len * 2);
   /* USER CODE END USART10_IRQn 1 */
 }
 

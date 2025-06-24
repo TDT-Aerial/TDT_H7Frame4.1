@@ -22,6 +22,7 @@
 #include "usbd_cdc_if.h"
 
 /* USER CODE BEGIN INCLUDE */
+#include "sysTimer.h"
 #include "uart_bsp.h"
 /* USER CODE END INCLUDE */
 
@@ -266,6 +267,7 @@ static int8_t CDC_Receive_HS(uint8_t* Buf, uint32_t *Len)
   /* USER CODE BEGIN 11 */
 	osSemaphoreRelease(usart_features_list[USBID_IN_FEATURE_LIST].uart_semaphore);
 	usart_features_list[USBID_IN_FEATURE_LIST].usartMail.recv_len = *Len;
+	usart_features_list[USBID_IN_FEATURE_LIST].time_stamp = sysTimer_getHalTimeUs();
   USBD_CDC_SetRxBuffer(&hUsbDeviceHS, usart_features_list[USBID_IN_FEATURE_LIST].usartMail.data);
   USBD_CDC_ReceivePacket(&hUsbDeviceHS);
   return (USBD_OK);

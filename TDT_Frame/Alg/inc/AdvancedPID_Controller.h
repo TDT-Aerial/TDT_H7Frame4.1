@@ -24,6 +24,7 @@ typedef struct
 {
     bool differInAdvance; // 是否开始微分先行
     float DLPFIndex;      // 微分低通滤波系数
+	float max_dd;
 } AdvancedDifferParam;
 
 class Advanced_PID : public PID_Ctrl
@@ -38,6 +39,7 @@ public:
     float *ff_value;
     uint8_t ff_value_num;
     uint8_t now_ParamIndex[4] = {0, 0, 0, 0};
+	uint8_t last_ParamIndex[4] = {0, 0, 0, 0};
 
     float last_d_err;
     float last_fdValue;
@@ -84,23 +86,29 @@ public:
     /// @param adIntegraId 进阶积分参数
     /// @param adDifferId 进阶微分参数
     /// @param FfId 前馈参数
-    void setParamIndex(uint8_t baseId, uint8_t adIntegraId,
-                       uint8_t adDifferId, uint8_t FfId)
+    void setParamIndex(uint8_t baseId, uint8_t adIntegraId = 0,
+                       uint8_t adDifferId = 0, uint8_t FfId = 0, uint8_t reset_if = 1)
     {
         this->now_ParamIndex[0] = (baseId >= this->baseParamNum) ? 0 : baseId;
         this->now_ParamIndex[1] = (adIntegraId >= this->adIntegralNum) ? 0 : adIntegraId;
         this->now_ParamIndex[2] = (adDifferId >= this->adDifferNum) ? 0 : adDifferId;
         this->now_ParamIndex[3] = (FfId >= this->ff_value_num) ? 0 : FfId;
-        uint8_t id = this->now_ParamIndex[0];
-        this->factor_set(this->basePidParam[id].kp,
-                         this->basePidParam[id].ki,
-                         this->basePidParam[id].kd,
-                         this->basePidParam[id].i_max,
-                         this->basePidParam[id].result_max);
+		if (reset_if)
+		{
+			for (uint8_t i = 0; i < 4; i++)
+			{
+				if (this->now_ParamIndex[i] != this->last_ParamIndex[i])
+				{
+					this->reset();
+				}
+				this->last_ParamIndex[i] = this->now_ParamIndex[i];
+			}
+		}
+       
     }
     //float kp_calc() override;
-    float ki_calc() override;
-    float kd_calc() override;
+    float ad_ki_calc();
+    float ad_kd_calc();
     float Calc(float target_) override;
 };
 

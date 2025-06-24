@@ -82,7 +82,8 @@ void board::init()
 	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
 	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
 #endif
-	
+	basePage.addGraphics(&run_time);
+	basePage.addGraphics(&onForceFlag);
 	BSP_Buzzer_Init();				//蜂鸣器初始化
 	can_bsp_init();					//CAN初始化
 	board_rc.rc_init();
@@ -96,6 +97,19 @@ void board::init()
 	
 }
 
+
+//void* operator new(std::size_t size) {
+//    void* ptr = pvPortMalloc(size);
+//    if (!ptr) {
+//        //Error_Handler();
+//    }
+//    return ptr;
+//}
+
+
+//void operator delete(void* ptr) noexcept {
+//    vPortFree(ptr);
+//}
 
 /**
  * @brief :挂起所有任务
@@ -123,6 +137,6 @@ void board::resumeAllTasks()
 uint64_t Cycle::get_Cycle()
 {
 	uint64_t last_tim = this->last_cycle_tim;
-	this->last_cycle_tim = sysTimer_getTimeUs();
+	this->last_cycle_tim = sysTimer_getHalTimeUs();
 	return this->last_cycle_tim - last_tim;
 }

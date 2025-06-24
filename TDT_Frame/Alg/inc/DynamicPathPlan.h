@@ -17,6 +17,7 @@ public:
 	float d_t;
 	float ave_v;
 	float totalTime;
+	uint8_t start_state = 0;
 
 	uint64_t last_t, now_t;
 	Kf d_tFilter = Kf();
@@ -28,6 +29,8 @@ public:
 	float velFunc(float t);
 	void start_plan(float _totalTime, MotionState _now);
 	uint8_t plan(float _d_t);
+	uint8_t plan();
+	Cycle plan_Cyc;
 
 };
 

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<JScopeProject>
+    <FileVersion major="1" minor="1" />
+    <Project>
+        <Configuration>
+            <JLink>
+                <Options Connection="1" IsRTTSession="0" IsRTTWithTimeStamp="0" IsRTTPlus="0" SamplingPeriod="100" SerialNo="0" JTAG_IRPre="0" JTAG_DRPre="0" IP="" TargetDevice="STM32H723VG" TargetInterface="SWD" InterfaceSpeed="4000" />
+            </JLink>
+            <ElfFile Name="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM\CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" />
+            <DataFile Name="D:\UAV-2025\TDT_H7Frame_MavLink\MDK-ARM\curve\2.13cur.csv" />
+            <RawFile Name="" />
+            <Scope>
+                <Options TimeResolutionUs="1000000" />
+            </Scope>
+            <Trigger>
+                <Options Level="0" Symbol="p" On="0" Auto="0" Rise="0" Fall="0" />
+            </Trigger>
+        </Configuration>
+        <Windows>
+            <Graph Show="1" />
+            <Watch Show="1" />
+        </Windows>
+        <SelectedSymbols>
+            <Symbol>
+                <Options Name="p" Address="0x2400A338" Type="float" TypeID="1" Size="4" GraphColorRed="255" GraphColorGreen="255" GraphColorBlue="0" YMinSampled="-3.4862" YMaxSampled="-2.81232" YAvgSampled="-3.35833" Offset="4" ShowInGraph="0" YOffset="0" IsAutoConfig="0" YResolution="1" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../custom/Task/src\UAV_Gimbal_Task.cpp" DrawStyle="0" NameWithParents=".gimbal.local_NED.p" />
+            </Symbol>
+            <Symbol>
+                <Options Name="y" Address="0x2400A340" Type="float" TypeID="1" Size="4" GraphColorRed="0" GraphColorGreen="255" GraphColorBlue="0" YMinSampled="0.333831" YMaxSampled="0.86773" YAvgSampled="0.528068" Offset="8" ShowInGraph="0" YOffset="0" IsAutoConfig="0" YResolution="1" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../custom/Task/src\UAV_Gimbal_Task.cpp" DrawStyle="0" NameWithParents=".gimbal.local_NED.y" />
+            </Symbol>
+            <Symbol>
+                <Options Name="p" Address="0x2400A350" Type="float" TypeID="1" Size="4" GraphColorRed="0" GraphColorGreen="0" GraphColorBlue="255" YMinSampled="-3.08729" YMaxSampled="-3.00959" YAvgSampled="-3.04988" Offset="12" ShowInGraph="0" YOffset="0" IsAutoConfig="0" YResolution="1" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../custom/Task/src\UAV_Gimbal_Task.cpp" DrawStyle="0" NameWithParents=".gimbal.vision_recv_NED.p" />
+            </Symbol>
+            <Symbol>
+                <Options Name="y" Address="0x2400A358" Type="float" TypeID="1" Size="4" GraphColorRed="255" GraphColorGreen="0" GraphColorBlue="0" YMinSampled="0.16942" YMaxSampled="1.16338" YAvgSampled="0.654667" Offset="16" ShowInGraph="0" YOffset="0" IsAutoConfig="0" YResolution="1" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../custom/Task/src\UAV_Gimbal_Task.cpp" DrawStyle="0" NameWithParents=".gimbal.vision_recv_NED.y" />
+            </Symbol>
+            <Symbol>
+                <Options Name="err" Address="0x2400A6D4" Type="float" TypeID="1" Size="4" GraphColorRed="0" GraphColorGreen="255" GraphColorBlue="255" YMinSampled="-0.69718" YMaxSampled="0.676356" YAvgSampled="0.000269881" Offset="20" ShowInGraph="1" YOffset="0" IsAutoConfig="0" YResolution="1" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../TDT_Frame/Alg/src\PID_Controller.cpp" DrawStyle="0" NameWithParents=".gimbal.yaw_pid.&lt;Inherited&gt;.err" />
+            </Symbol>
+            <Symbol>
+                <Options Name="result" Address="0x2400A6BC" Type="float" TypeID="1" Size="4" GraphColorRed="255" GraphColorGreen="0" GraphColorBlue="255" YMinSampled="-7.36078" YMaxSampled="9.28196" YAvgSampled="0.155776" Offset="24" ShowInGraph="1" YOffset="0" IsAutoConfig="0" YResolution="5" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../TDT_Frame/Alg/src\PID_Controller.cpp" DrawStyle="0" NameWithParents=".gimbal.yaw_pid.&lt;Inherited&gt;.&lt;Inherited&gt;.result" />
+            </Symbol>
+            <Symbol>
+                <Options Name="result" Address="0x2400A73C" Type="float" TypeID="1" Size="4" GraphColorRed="255" GraphColorGreen="0" GraphColorBlue="0" YMinSampled="-1053.41" YMaxSampled="912.337" YAvgSampled="-17.0871" Offset="28" ShowInGraph="1" YOffset="0" IsAutoConfig="0" YResolution="500" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../TDT_Frame/Alg/src\PID_Controller.cpp" DrawStyle="0" NameWithParents=".gimbal.yaw_rate_pid.&lt;Inherited&gt;.&lt;Inherited&gt;.result" />
+            </Symbol>
+            <Symbol>
+                <Options Name="fb_value" Address="0x2400A734" Type="float*" TypeID="8" Size="4" GraphColorRed="0" GraphColorGreen="0" GraphColorBlue="255" YMinSampled="6.04022e+08" YMaxSampled="6.04022e+08" YAvgSampled="6.04022e+08" Offset="32" ShowInGraph="1" YOffset="0" IsAutoConfig="0" YResolution="500000000" MaxValue="-2147483648" File="D:\UAV-2025\TDT_H7Frame_MavLink_1\MDK-ARM/../TDT_Frame/Alg/src\PID_Controller.cpp" DrawStyle="0" NameWithParents=".gimbal.yaw_rate_pid.&lt;Inherited&gt;.&lt;Inherited&gt;.fb_value" />
+            </Symbol>
+        </SelectedSymbols>
+    </Project>
+</JScopeProject>

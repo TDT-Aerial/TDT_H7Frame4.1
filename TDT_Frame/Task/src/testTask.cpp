@@ -2,11 +2,14 @@
 #include "MFAC.h"
 #include "Board_IMU_Task.h"
 #include "OLED.h"
+#include "CAN_Motor.h"
+
+
+uint32_t test_task_buf[TEST_TASK_SIZE];
 uint8_t test_err = 0;
 float angle_test = 0;
 uint8_t test_u_buf[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
 uint8_t test_tu_buf[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-//Motor test_motor = Motor(M2006, &hfdcan1, 0x201);
 
 //MFAC test_mfac = MFAC(0.05F,0.01F,(float*)&test_motor.canInfo.speed);
 
@@ -16,7 +19,7 @@ float u[2];
 	float dy;
 
 float reference = 1.0f;                    // �������
-Circle my_circle = Circle({64,32},0,0,360,0.1);
+//Circle my_circle = Circle({64,32},0,0,360,0.1);
 
 //H7_ctrBoard.
 void test_task_callback(void const* argument)
@@ -66,23 +69,21 @@ void test_task_callback(void const* argument)
 
 //		// Call the function to send the frame tail
 //		vofa_sendframetail();
-		//USB_printf("UAV!\n");
- 		static uint64_t show_time;
- 		show_time++;
+		
 // 		uint64_t showTimeS = sysTimer_getTimeUs();
 // //		OLED_ShowNum(0,0,sysTimer_getTimeUs(),16);
 // //		OLED_ShowNum(16,0,sysTimer_getTimeUs(),16);
 // //		OLED_ShowNum(32,0,sysTimer_getTimeUs(),16);
 // //		OLED_ShowNum(48,0,show_time,16);
 // 		OLED_WriteCircle({64,32},show_time%64,0,360,0.1);
-		my_circle.r = show_time%64;
+		//my_circle.r = show_time%64;
 		//test_f.o.y = show_time%56;
 		//OLED_Clear();
 		
 		//show_time = sysTimer_getTimeUs() - showTimeS;
 		//OLED_ShowNum(1,1,0,2);
-		osDelay(100);
 		
+		osDelay(50);
 	}
 }
 
@@ -92,4 +93,4 @@ void testTask::init()
 	//usart_port_init(921600, &huart1, test_u_buf, 16);
 }
 
-testTask my_testTask = testTask();
+//testTask my_testTask = testTask();

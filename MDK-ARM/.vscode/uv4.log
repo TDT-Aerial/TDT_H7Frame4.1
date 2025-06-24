@@ -1,55 +1,95 @@
-Load "CtrBoard-H7_ALL\\CtrBoard-H7_ALL.axf" 
-* JLink Info: Device "CORTEX-M7" selected.
-Set JLink Project File to "d:\yjh\Documents\TDT_H7Frame\MDK-ARM\JLinkSettings.ini"* JLink Info: Device "CORTEX-M7" selected.
-
-JLink info:
-------------
-DLL: V6.70e, compiled Apr 17 2020 17:55:05
-Firmware: J-Link STLink V21 compiled Aug 12 2019 10:29:20
-Hardware: V1.00
-S/N : 777694409 
-
-* JLink Info: Found SW-DP with ID 0xCBA02477
-* JLink Info: Unknown DP version. Assuming DPv0
-* JLink Info: Scanning AP map to find all available APs
-* JLink Info: AP[3]: Stopped AP scan as end of AP map has been reached
-* JLink Info: AP[0]: AHB-AP (IDR: 0x84770001)
-* JLink Info: AP[1]: AHB-AP (IDR: 0x84770001)
-* JLink Info: AP[2]: APB-AP (IDR: 0x54770002)
-* JLink Info: Iterating through AP map to find AHB-AP to use
-* JLink Info: AP[0]: Core found
-* JLink Info: AP[0]: AHB-AP ROM base: 0xE00FE000
-* JLink Info: CPUID register: 0x411FC272. Implementer code: 0x41 (ARM)
-* JLink Info: Found Cortex-M7 r1p2, Little endian.
-* JLink Info: FPUnit: 8 code (BP) slots and 0 literal slots
-* JLink Info: CoreSight components:
-* JLink Info: ROMTbl[0] @ E00FE000
-* JLink Info: ROMTbl[0][0]: E00FF000, CID: B105100D, PID: 000BB4C7 ROM Table
-* JLink Info: ROMTbl[1] @ E00FF000
-* JLink Info: ROMTbl[1][0]: E000E000, CID: B105E00D, PID: 000BB00C SCS-M7
-* JLink Info: ROMTbl[1][1]: E0001000, CID: B105E00D, PID: 000BB002 DWT
-* JLink Info: ROMTbl[1][2]: E0002000, CID: B105E00D, PID: 000BB00E FPB-M7
-* JLink Info: ROMTbl[1][3]: E0000000, CID: B105E00D, PID: 000BB001 ITM
-* JLink Info: ROMTbl[0][1]: E0041000, CID: B105900D, PID: 001BB975 ETM-M7
-* JLink Info: ROMTbl[0][2]: E0043000, CID: B105900D, PID: 004BB906 CTI
-* JLink Info: Cache: Separate I- and D-cache.
-* JLink Info: I-Cache L1: 32 KB, 512 Sets, 32 Bytes/Line, 2-Way
-* JLink Info: D-Cache L1: 32 KB, 256 Sets, 32 Bytes/Line, 4-Way
-ROMTableAddr = 0xE00FE000
-* JLink Info: Reset: Halt core after reset via DEMCR.VC_CORERESET.
-* JLink Info: Reset: Reset device via AIRCR.SYSRESETREQ.
-
-Target info:
-------------
-Device: STM32H723VGTx
-VTarget = 3.300V
-State of Pins: TCK: 0, TDI: 0, TDO: 0, TMS: 0, TRES: 1, TRST: 255
-Hardware-Breakpoints: 8
-Software-Breakpoints: 8192
-Watchpoints:          4
-JTAG speed: 4000 kHz
-
-Erase Done.Programming Done.Verify OK.* JLink Info: Reset: Halt core after reset via DEMCR.VC_CORERESET.
-* JLink Info: Reset: Reset device via AIRCR.SYSRESETREQ.
-Application running ...
-Flash Load finished at 14:15:45
+*** Using Compiler 'V6.14', folder: 'C:\Keil_v5\ARM\ARMCLANG\Bin'
+*** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
+  
+Build target 'TDT_H7Frame'
+../custom/Task/src/UAV_Gimbal_Task.cpp(1): warning: In file included from...../custom/Task/inc\UAV_Gimbal_Task.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(39): warning: In file included from...../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(1): warning: In file included from...../custom/Task/inc\UAV_Gimbal_Task.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(50): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink\mavlink.h(24): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/common/common.h(29): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/common/../protocol.h(89): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(85): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(87): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(126): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(128): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(240): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_init(&msg->checksum);
+                  ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(245): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(c, &msg->checksum);
+                           ^~~~~~~~~~~~~
+../custom/Task/src/UAV_Gimbal_Task.cpp(1): warning: In file included from...../custom/Task/inc\UAV_Gimbal_Task.h(8): warning: In file included from...../TDT_Frame/Task/inc\Board_IMU_Task.h(98): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        file offset_file = file("0:imu");
+                                ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(3): warning: In file included from...../custom/Task/inc\GunTask.h(96): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable spd_lable = FloatLable({0,16}, "spd:", &this->motor_spd, 4,1);
+                                                  ^
+../custom/Task/inc\GunTask.h(97): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable differ_lable = FloatLable({0,32}, "differ:", &this->motor_differ, 4,1);
+                                                     ^
+../custom/Task/inc\GunTask.h(98): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable freq_lable = FloatLable({0,48}, "freq:", &this->fm_freq, 4,1);
+                                                   ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(575): error: no member named 'Cruise_Bolck' in 'StateAbout'
+                state_about.Cruise_Bolck = this->Cruise_Block_Flag;
+                ~~~~~~~~~~~ ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(585): error: use of undeclared identifier 'canTx'
+                                canTx(display5.data, &hfdcan1, 0x104);
+                                ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(589): error: use of undeclared identifier 'canTx'
+                                canTx(display6.data, &hfdcan1, 0x105);
+                                ^
+../custom/Task/src/UAV_Gimbal_Task.cpp(593): error: use of undeclared identifier 'canTx'
+                                canTx(state_about.data, &hfdcan1, 0x106);
+                                ^
+11 warnings and 4 errors generated.
+compiling UAV_Gimbal_Task.cpp...
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...../custom/Task/inc\GunTask.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(39): warning: In file included from...../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...../custom/Task/inc\GunTask.h(4): warning: In file included from...../TDT_Frame/Board/inc\board.h(50): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink\mavlink.h(24): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/common/common.h(29): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/common/../protocol.h(89): warning: In file included from...../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(85): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(87): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(126): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(128): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(240): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_init(&msg->checksum);
+                  ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(245): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(c, &msg->checksum);
+                           ^~~~~~~~~~~~~
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...../custom/Task/inc\GunTask.h(12): warning: In file included from...../custom/Task/inc/UAV_Gimbal_Task.h(8): warning: In file included from...../TDT_Frame/Task/inc\Board_IMU_Task.h(98): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        file offset_file = file("0:imu");
+                                ^
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...../custom/Task/inc\GunTask.h(96): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable spd_lable = FloatLable({0,16}, "spd:", &this->motor_spd, 4,1);
+                                                  ^
+../custom/Task/inc\GunTask.h(97): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable differ_lable = FloatLable({0,32}, "differ:", &this->motor_differ, 4,1);
+                                                     ^
+../custom/Task/inc\GunTask.h(98): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable freq_lable = FloatLable({0,48}, "freq:", &this->fm_freq, 4,1);
+                                                   ^
+11 warnings generated.
+compiling GunTask.cpp...
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 4 Error(s), 22 Warning(s).
+Target not created.
+Build Time Elapsed:  00:00:05

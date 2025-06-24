@@ -3,13 +3,17 @@
 #include "sbus.h"
 #include "CAN_Motor.h"
 #include "OLED.h"
+#include "PWM_Items.h"
 #include <math.h>
+#include "vision_task.h"
+
 
 RGB_Led board_led = RGB_Led();
 
 const RGB_Led::RGB_Color RGB_Led::main_color; // zero_two
 const RGB_Led::RGB_Color RGB_Led::err_color;
 const RGB_Led::RGB_Color RGB_Led::init_color;
+const RGB_Led::RGB_Color RGB_Led::deforce_color;
 
 void RGB_Led::id_twinkle_mod()
 {
@@ -70,21 +74,57 @@ void RGB_Led::LedTask_Entry(void const *argument)
 
 	
 	H7_ctrBoard.init();
-
+	PWM_Item::pwm_start();
+	
 	// test_data.write_dat(buf2);
 
 	/* Infinite loop */
 	for (;;)
 	{
 		
+		
+		
+		static uint64_t last_can1_tx_num;
+		static uint64_t last_can2_tx_num;
+		static uint16_t can_count_div_tim = 0;
+		if (can_count_div_tim == 500)
+		{
+			can_count_div_tim  = 0;
+			H7_ctrBoard.can1_tx_freq = (float)(can1_send_num - last_can1_tx_num);
+			last_can1_tx_num = can1_send_num ;
+			H7_ctrBoard.can2_tx_freq = (float)(can2_send_num - last_can2_tx_num);
+			last_can2_tx_num = can2_send_num ;
+		}
+		
+		can_count_div_tim ++;
+		static uint8_t last_deforce_flag = REMOTER_USED;
+		if (last_deforce_flag  && !H7_ctrBoard.deforceFlag)
+		{
+			board_led.playMusic(board_led.onforce_voice, 3);
+		}
+		if (!last_deforce_flag  && H7_ctrBoard.deforceFlag)
+		{
+			board_led.playMusic(board_led.deforce_voice, 3);
+		}
+		
+		last_deforce_flag = H7_ctrBoard.deforceFlag;
+		
+		H7_ctrBoard.pw_voltage = get_pw_supply_voltage(); 
+		
+		board_vision.vis_online_check();
+		PWM_Item::pwm_update();
 		//motor1->setCurrent(test_current);
 		board_rc.remoter_online_check();
 
 		H7_ctrBoard.sysTickTime = sysTimer_getTimeS();
-		//Motor::sendCanMsg();
-		CAN_Motor::motorUpdate();
+		
 
-		while (H7_ctrBoard.force_reboot);	//reboot the board when asked
+		if (H7_ctrBoard.force_reboot)	//reboot the board when asked
+		{
+			HAL_NVIC_SystemReset();
+		}
+		
+		
 		board_led.led_runtim += 2;
 		led_work_state _ledWorkState = board_led.ledWorkState;
 
@@ -95,7 +135,9 @@ void RGB_Led::LedTask_Entry(void const *argument)
 		}
 		else
 		{
+			
 			board_led.rgbColor = main_color;
+			
 		}
 		if (H7_ctrBoard.board_state_err)
 		{
@@ -107,11 +149,21 @@ void RGB_Led::LedTask_Entry(void const *argument)
 		{
 			board_led.rgbColor = main_color;
 		}
+		if (H7_ctrBoard.deforceFlag)
+				board_led.rgbColor = deforce_color;
+		
 		if (H7_ctrBoard.board_state & BOARD_IMU_CALI)
 		{
 			_ledWorkState = colorful_twinkle;
 		}
-
+		
+		BSP_UserKey_Detect();
+		H7_ctrBoard.board_key = keyState;
+//		if (H7_ctrBoard.board_key == N_KEY)
+//			_ledWorkState = (_ledWorkState == id_twinkle) ? breath_twinkle : id_twinkle;
+		
+		
+		
 		switch (_ledWorkState)
 		{
 		case id_twinkle:
@@ -184,90 +236,118 @@ RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF
 	ledWorkState = breath_twinkle;
 	
 	
-	static music_note little_star[42];
+//	static music_note little_star[42];
 	uint8_t i = 0;
-	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
+	start_voice[i] = {HALF_NOTE_LENGTH, 5, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	i = 0;
+	deforce_voice[i] = {CROTCHET_LENGTH, 3, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+	deforce_voice[i] = {CROTCHET_LENGTH, 2, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	deforce_voice[i] = {CROTCHET_LENGTH, 1, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+	i = 0;
+	onforce_voice[i] = {CROTCHET_LENGTH, 1, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	onforce_voice[i] = {CROTCHET_LENGTH, 2, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+	onforce_voice[i] = {CROTCHET_LENGTH, 3, 0};
 	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 2, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
-	i++;
-	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
-	//playMusic(little_star,42);
+//	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 1, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 6, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 5, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 4, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 3, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
+//	i++;
+//	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
+	playMusic(start_voice, 7);
 }

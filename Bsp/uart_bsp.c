@@ -20,7 +20,7 @@
 #include "usbd_cdc.h"
 #include <stdio.h>
 #include <stdarg.h>
-
+#include <string.h>
 
 
 uint8_t USB_Buff[64];
@@ -65,7 +65,7 @@ uint8_t huart_ptr_to_id(UART_HandleTypeDef *huartx_)
 /// @param huartx_ Serial port handle
 /// @param buf_ptr the pointer of the uart buffer
 /// @param buf_len the max length of the buff
-void usart_port_init(uint32_t baud_rate, UART_HandleTypeDef *huartx_, uint8_t *buf_ptr, uint8_t buf_len)
+void usart_port_init(uint32_t baud_rate, UART_HandleTypeDef *huartx_, uint8_t *buf_ptr, uint16_t buf_len)
 {
 	
 	
@@ -77,16 +77,14 @@ void usart_port_init(uint32_t baud_rate, UART_HandleTypeDef *huartx_, uint8_t *b
 	uint8_t usart_id = huart_ptr_to_id(huartx_);
 	usart_features_list[usart_id].usartMail.data = buf_ptr;
 	usart_features_list[usart_id].usartMail.len = buf_len;
-
-	//usart_features_list[usart_id].uart_mutex = osMutexCreate(&usart_features_list[usart_id].uart_mutex_def);
-	//usart_features_list[usart_id].uart_mutex = osRecursiveMutexCreate(&usart_features_list[usart_id].uart_mutex_def);
+	usart_features_list[usart_id].huartx = huartx_;
 	usart_features_list[usart_id].uart_semaphore = osSemaphoreCreate(&usart_features_list[usart_id].uart_semaphore_def,1);
 	
 	HAL_UARTEx_ReceiveToIdle_DMA(huartx_, usart_features_list[usart_id].usartMail.data, usart_features_list[usart_id].usartMail.len * 2); //start to recv data
 }
 
 
-void USB_Port_Init(uint8_t *buf_ptr, uint8_t buf_len)
+void USB_Port_Init(uint8_t *buf_ptr, uint16_t buf_len)
 {
 	
 	usart_features_list[USBID_IN_FEATURE_LIST].usartMail.data = buf_ptr;
@@ -95,6 +93,7 @@ void USB_Port_Init(uint8_t *buf_ptr, uint8_t buf_len)
 	//usart_features_list[usart_id].uart_mutex = osMutexCreate(&usart_features_list[usart_id].uart_mutex_def);
 	//usart_features_list[usart_id].uart_mutex = osRecursiveMutexCreate(&usart_features_list[usart_id].uart_mutex_def);
 	usart_features_list[USBID_IN_FEATURE_LIST].uart_semaphore = osSemaphoreCreate(&usart_features_list[USBID_IN_FEATURE_LIST].uart_semaphore_def,1);
+	usart_features_list[USBID_IN_FEATURE_LIST].uart_tx_semaphore = osSemaphoreCreate(&usart_features_list[USBID_IN_FEATURE_LIST].uart_tx_semaphore_def,1);
 }
 
 void USB_Port_Wait()
@@ -102,7 +101,7 @@ void USB_Port_Wait()
 	USART_Port_Wait(USBID_IN_FEATURE_LIST);
 }
 
-void USB_Port_Send(uint8_t* buf, uint8_t len)
+void USB_Port_Send(uint8_t* buf, uint16_t len)
 {
 	CDC_Transmit_HS(buf, len);
 	
@@ -120,7 +119,7 @@ void USB_printf(char* format, ...)
 	vsnprintf((char *)printf_buffer, len+1, format, args);
 	
 	
-	CDC_Transmit_HS(printf_buffer, len + 1);
+	CDC_Transmit_HS(printf_buffer, strlen((char*)printf_buffer));
 	
     va_end(args);           // 清理va_list
 }
@@ -128,8 +127,7 @@ void USB_printf(char* format, ...)
 /// @param usart_id id of the uart port in the feature list
 void USART_Port_Wait(uint8_t usart_id)
 {
-	//osStatus sta = osMutexWait(usart_features_list[usart_id].uart_mutex, osWaitForever);
-	//osStatus sta = osRecursiveMutexWait(usart_features_list[usart_id].uart_mutex, osWaitForever);
+	
 	osStatus sta = osSemaphoreWait(usart_features_list[usart_id].uart_semaphore,osWaitForever);
 	if (usart_id == USBID_IN_FEATURE_LIST)
 	{
@@ -195,20 +193,26 @@ void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 /// @param usart_id the id of the usart port
 /// @param buf the array to be send
 /// @param len the length of the array
-void USART_Port_Send(uint8_t usart_id, uint8_t *buf, uint8_t len)
+void USART_Port_Send(uint8_t usart_id, uint8_t *buf, uint16_t len)
 {
 	if (usart_id == USBID_IN_FEATURE_LIST)
 	{
 		USB_Port_Send(buf, len);
 		return;
 	}
-	uint8_t i = 0;
-	while (i < USART_SEND_OUT_TIME && usart_features_list[usart_id].busy)
-	{
-		/*wait while the last msg is transmiting*/
-		osDelay(1);
-		i++;
-	}
+//	osStatus sta = osSemaphoreWait(usart_features_list[usart_id].uart_tx_semaphore,osWaitForever);
+//	if (sta != osOK)
+//	{
+//		//usart_features_list[usart_id].IT_Type = ERR;
+//		//return;
+//	}
+//	uint8_t i = 0;
+//	while (i < USART_SEND_OUT_TIME && usart_features_list[usart_id].busy)
+//	{
+//		/*wait while the last msg is transmiting*/
+//		osDelay(1);
+//		i++;
+//	}
 	usart_features_list[usart_id].busy = 1;
 	HAL_UART_Transmit_DMA(usart_features_list[usart_id].huartx, buf, len);
 }
@@ -217,4 +221,5 @@ void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
 {
 	uint8_t usart_id = huart_ptr_to_id(huart);
 	usart_features_list[usart_id].busy = 0;
+	//osSemaphoreRelease(usart_features_list[usart_id].uart_tx_semaphore);
 }

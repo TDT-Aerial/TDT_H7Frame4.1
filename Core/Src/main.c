@@ -92,7 +92,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -139,10 +139,8 @@ int main(void)
   MX_I2C4_Init();
   MX_UART8_Init();
   /* USER CODE BEGIN 2 */
-  sysTimer_Start();
-	OLED_Init();
-	OLED_ShowNum(1,1,0,2);
-
+	sysTimer_Start();
+	pw_supply_adc_init();	
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */
@@ -155,16 +153,12 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-
   while (1)
   {
-    //	  vofa_start();
-
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
-
   /* USER CODE END 3 */
 }
 

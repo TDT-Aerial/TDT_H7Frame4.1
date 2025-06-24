@@ -56,10 +56,13 @@ private:
 	static constexpr const RGB_Color main_color = {70, 20, 30};		//zero_two
 	static constexpr const RGB_Color err_color = {70, 0, 0};
 	static constexpr const RGB_Color init_color = {0, 70, 0};
+	static constexpr const RGB_Color deforce_color = {70, 70, 0};
 	
 	static void id_twinkle_mod();
 	static void colorful_twinkle_mod();
 	static void breath_twinkle_mod();
+	
+	
 public:
 	RGB_Led();
 	void music_play();
@@ -70,11 +73,13 @@ public:
 	uint32_t music_note_index = 0;
 	uint8_t music_playing = 0;
 	
-	
+	music_note start_voice[7];
+	music_note deforce_voice[3];
+	music_note onforce_voice[3];
 
 };
 
-
+extern RGB_Led board_led;
 
 
 #endif
