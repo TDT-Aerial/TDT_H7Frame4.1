@@ -160,7 +160,22 @@ pit_rate_pid(Advanced_PID(&local_rate_ENU.p))
 
 float UAV_Gimbal::yaw_align(const float base_yaw, float yaw)
 {
-	return yaw + 360 * (floor(base_yaw/360) - floor(yaw/360));
+	if (fabsf(yaw - base_yaw) < 180)
+	{
+		return yaw;
+	}
+	else
+	{
+		if (yaw - base_yaw > 0)
+		{
+			return this->yaw_align(base_yaw, yaw - 360);
+		}
+		else
+		{
+			return this->yaw_align(base_yaw, yaw + 360);
+		}
+	}
+	
 }
 
 uint8_t UAV_Gimbal::all_motor_online()
@@ -217,6 +232,7 @@ void UAV_Gimbal::observer()
     //this->local_ENU.y = ENU_euler.z*180/PI + 360*board_imu.attitude_data.yaw_round;
 	//this->local_ENU.y = local_yaw_overround.apply(ENU_euler.z*180/PI);
 	this->local_ENU.y = this->yaw_align(board_imu.attitude_data.yaw_overRound, ENU_euler.z*180/PI);
+	//this->local_ENU.y = board_imu.attitude_data.yaw_overRound;
 	yaw_calc_err = this->local_ENU.y - board_imu.attitude_data.yaw_overRound;
 
 	Euler_Ang raw_vis;
