@@ -2621,6 +2621,11 @@
               <FileType>8</FileType>
               <FilePath>..\TDT_Frame\Alg\src\Matrix.cpp</FilePath>
             </File>
+            <File>
+              <FileName>Fusion_AHRS.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\TDT_Frame\Alg\src\Fusion_AHRS.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

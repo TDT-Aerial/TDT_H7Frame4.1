@@ -9,6 +9,8 @@
 #include "files_manager.h"
 #include "led_task.h"
 #include "Matrix.h"
+#include "Fusion_AHRS.h"
+
 
 #define IMU_FLASH_ADDR 0x0000000FF
 #define INS_YAW_ADDRESS_OFFSET    2
@@ -120,6 +122,35 @@ public:
 	MovingAverageFilter<float, IMU_ACC_MAF_BUFF_LEN> maf_acc_z;
 	MovingAverageFilter<float, IMU_ACC_MAF_BUFF_LEN> maf_acc_y;
 	MovingAverageFilter<float, IMU_ACC_MAF_BUFF_LEN> maf_acc_x;
+	
+public:
+	Cycle ImuCycle = Cycle();
+	FusionAhrs ahrs; //Fusion解算设定
+	float local_g ; //当地重力加速度数值
+
+	// Fusion_AHRS输出欧拉角
+	struct Fusion_Angle 
+	{
+	float yaw ;
+	float pitch ;
+	float roll ;
+	  
+	}FusionAngle;
+
+	struct fusion_temp
+	{
+	  float lastyaw ;
+	  int roundnum ;
+	  uint8_t get_localg = 0 ;
+	  FusionOffset fusionOffset ;
+	  FusionVector accelerometer ;
+	  FusionVector gyroscope ;
+	  uint8_t get_local_g = 0 ;
+	}fusion_temp ;
+	
+	void Fusion_Init();
+	void Fusion_Update();
+	
 public:
     imu_calc();
     

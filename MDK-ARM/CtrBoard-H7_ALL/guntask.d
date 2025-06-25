@@ -289,7 +289,10 @@ ctrboard-h7_all/guntask.o: ..\custom\Task\src\GunTask.cpp \
   ..\TDT_Frame\Task\inc\RTOS_Task.h ..\TDT_Frame\Device\inc\flash_var.h \
   ..\TDT_Frame\Alg\inc\Line.h ..\Algorithm\inc\MahonyAHRS.h \
   ..\TDT_Frame\Bsp\inc\files_manager.h ..\TDT_Frame\Task\inc\led_task.h \
-  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Alg\inc\StaticPathPlan.h \
+  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Alg\inc\Fusion_AHRS.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdbool.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdbool.h \
+  ..\TDT_Frame\Alg\inc\StaticPathPlan.h \
   ..\TDT_Frame\Alg\inc\DynamicPathPlan.h ..\TDT_Frame\Alg\inc\filter.h \
   ..\TDT_Frame\Alg\inc\NewtonMethod.h \
   ..\TDT_Frame\Alg\inc\DynamicPathPlan.h \

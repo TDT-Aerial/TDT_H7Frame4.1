@@ -282,8 +282,10 @@ ctrboard-h7_all/testtask.o: ..\TDT_Frame\Task\src\testTask.cpp \
   ..\TDT_Frame\Device\inc\flash_var.h ..\TDT_Frame\Alg\inc\Line.h \
   ..\Algorithm\inc\MahonyAHRS.h ..\TDT_Frame\Bsp\inc\files_manager.h \
   ..\TDT_Frame\Task\inc\RTOS_Task.h ..\TDT_Frame\Task\inc\led_task.h \
-  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Device\inc\OLED.h \
-  ..\TDT_Frame\Device\inc\OLED_Font.h \
+  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Alg\inc\Fusion_AHRS.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdbool.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdbool.h \
+  ..\TDT_Frame\Device\inc\OLED.h ..\TDT_Frame\Device\inc\OLED_Font.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdarg.h \
   ..\TDT_Frame\Bsp\inc\sbus.h ..\TDT_Frame\Device\inc\CAN_Motor.h \
   ..\TDT_Frame\Bsp\inc\CAN_Msg.h ..\TDT_Frame\Alg\inc\Controller.h \

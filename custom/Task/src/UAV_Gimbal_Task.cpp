@@ -189,9 +189,12 @@ void UAV_Gimbal::observer()
 {
 	this->last_run_time = sysTimer_getTimeS();
 	//Coordinate System Transformation
-    imu_WSU.x = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET] * PI/180;
-    imu_WSU.y = board_imu.attitude_data.imuAngle[INS_PITCH_ADDRESS_OFFSET]  * PI/180;
-    imu_WSU.z = board_imu.attitude_data.yaw_overRound  * PI/180;
+//    imu_WSU.x = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET] * PI/180;
+//    imu_WSU.y = board_imu.attitude_data.imuAngle[INS_PITCH_ADDRESS_OFFSET]  * PI/180;
+//    imu_WSU.z = board_imu.attitude_data.yaw_overRound  * PI/180;
+	imu_WSU.x = board_imu.FusionAngle.roll * PI/180;
+    imu_WSU.y = board_imu.FusionAngle.pitch  * PI/180;
+    imu_WSU.z = board_imu.FusionAngle.yaw  * PI/180;
 
 	imu_rate_WSU.x = board_imu.attitude_data.gyro[INS_ROLL_ADDRESS_OFFSET] * 180/PI;
 	imu_rate_WSU.y = board_imu.attitude_data.gyro[INS_PITCH_ADDRESS_OFFSET] * 180/PI;
@@ -311,7 +314,7 @@ void UAV_Gimbal::roll_ctrl()
 
 void UAV_Gimbal::gimbal_ctrl()
 {
-	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
+	//local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
 	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
 	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
 	this->yaw_rate_ff = this->yaw_compensating;

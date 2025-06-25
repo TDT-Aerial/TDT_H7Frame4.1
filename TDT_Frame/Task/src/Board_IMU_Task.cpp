@@ -35,6 +35,7 @@ void Board_IMU_Task_Entry(void const *argument)
 	}
 	if (board_imu.imu_state == IMU_INIT)
 	{
+		board_imu.Fusion_Init();
 		board_imu.imu_state = IMU_INIT_OK;
 		H7_ctrBoard.board_state &= ~BOARD_IMU_INIT;
 	}
@@ -103,6 +104,43 @@ imu_calc::imu_calc() : RTOS_Task(Board_IMU_Task_Entry, osPriorityHigh, IMU_TASK_
 void imu_calc::AHRS_update(float quat[4], float gyro[3], float accel[3])
 {
 	MahonyAHRSupdateIMU(quat, gyro[0], gyro[1], gyro[2], accel[0], accel[1], accel[2]);
+	local_g = this->attitude_data.acc_m;
+	float g0, g1, g2;
+	g0 = gyro[0]*180/3.14;
+	g1 = gyro[1]*180/3.14;
+	g2 = gyro[2]*180/3.14;
+	this->fusion_temp.gyroscope = {g0, g1, g2}; // actual gyroscope data in degrees/s
+	this->fusion_temp.gyroscope = FusionOffsetUpdate(&this->fusion_temp.fusionOffset,this->fusion_temp.gyroscope) ;
+	this->fusion_temp.accelerometer = {accel[0]/local_g, accel[1]/local_g, accel[2]/local_g}; //actual accelerometer data in g
+
+	FusionAhrsUpdateNoMagnetometer(&ahrs, this->fusion_temp.gyroscope, this->fusion_temp.accelerometer, (float)ImuCycle.get_Cycle()/1e6f);
+
+	const FusionEuler euler = FusionQuaternionToEuler(FusionAhrsGetQuaternion(&ahrs));
+	
+	euler.angle.yaw - fusion_temp.lastyaw >= 200 ? fusion_temp.roundnum -= 1 : fusion_temp.roundnum = fusion_temp.roundnum;
+	euler.angle.yaw - fusion_temp.lastyaw <= -200 ? fusion_temp.roundnum += 1 : fusion_temp.roundnum = fusion_temp.roundnum;
+
+	
+	FusionAngle.yaw = euler.angle.yaw + 360 * fusion_temp.roundnum ;
+	FusionAngle.roll = euler.angle.roll ;
+	FusionAngle.pitch = euler.angle.pitch ;
+	
+	fusion_temp.lastyaw = euler.angle.yaw ;
+}
+
+void imu_calc::Fusion_Init()
+{
+	FusionAhrsInitialise(&ahrs);
+	 // Set AHRS algorithm settings
+    const FusionAhrsSettings settings = {
+            .convention = FusionConventionNwu,
+            .gain = 0.5f,
+            .gyroscopeRange = 2000.0f, /* gyroscope range in degrees/s */
+            .accelerationRejection = 10.0f,
+            .recoveryTriggerPeriod = 3 * 500, 
+    };
+    FusionAhrsSetSettings(&ahrs, &settings);
+	FusionOffsetInitialise(&this->fusion_temp.fusionOffset , 500) ;
 }
 
 void imu_calc::GetAngle(float q[4], float *yaw, float *pitch, float *roll)

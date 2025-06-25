@@ -258,9 +258,11 @@ ctrboard-h7_all/board_imu_task.o: \
   ..\TDT_Frame\Device\inc\flash_var.h ..\TDT_Frame\Alg\inc\Line.h \
   ..\Algorithm\inc\MahonyAHRS.h ..\TDT_Frame\Bsp\inc\files_manager.h \
   ..\TDT_Frame\Task\inc\RTOS_Task.h ..\TDT_Frame\Task\inc\led_task.h \
-  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Task\inc\vision_task.h \
-  ..\TDT_Frame\Bsp\inc\SerialPort.h ..\TDT_Frame\Alg\inc\crc.h \
-  ..\TDT_Frame\Alg\inc\TimeMatch.h \
+  ..\TDT_Frame\Alg\inc\Matrix.h ..\TDT_Frame\Alg\inc\Fusion_AHRS.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdbool.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdbool.h \
+  ..\TDT_Frame\Task\inc\vision_task.h ..\TDT_Frame\Bsp\inc\SerialPort.h \
+  ..\TDT_Frame\Alg\inc\crc.h ..\TDT_Frame\Alg\inc\TimeMatch.h \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\algorithm \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\initializer_list \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\cstring \

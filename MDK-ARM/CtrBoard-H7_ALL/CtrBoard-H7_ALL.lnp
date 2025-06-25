@@ -104,6 +104,7 @@
 "ctrboard-h7_all\differ_calc.o"
 "ctrboard-h7_all\quat.o"
 "ctrboard-h7_all\matrix.o"
+"ctrboard-h7_all\fusion_ahrs.o"
 "ctrboard-h7_all\falsh_var.o"
 "ctrboard-h7_all\motor.o"
 "ctrboard-h7_all\can_motor.o"
