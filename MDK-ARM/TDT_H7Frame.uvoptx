@@ -642,6 +642,11 @@
           <WinNumber>2</WinNumber>
           <ItemText>roll_compansate_mid</ItemText>
         </Ww>
+        <Ww>
+          <count>42</count>
+          <WinNumber>2</WinNumber>
+          <ItemText>\\CtrBoard_H7_ALL\../custom/Task/src/UAV_Gimbal_Task.cpp\gimbal.yaw_rate_pid</ItemText>
+        </Ww>
       </WatchWindow2>
       <Tracepoint>
         <THDelay>0</THDelay>

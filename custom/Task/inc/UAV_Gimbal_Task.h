@@ -245,8 +245,8 @@ public:
 //		{0.005,0,0,0.01,(float)4}
 //	};
 	PidParam yaw_classic_base[2] = {
-		{20,200,0,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-		{10,200,0.5,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
+		{20,200,0.25,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
+		{20,200,0.25,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
 	};
 	PidParam yaw_rate_classic_base[2] = {
 		{80,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1},

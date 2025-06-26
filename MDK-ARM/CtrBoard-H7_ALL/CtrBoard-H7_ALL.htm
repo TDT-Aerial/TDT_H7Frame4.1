@@ -3,9 +3,9 @@
 <title>Static Call Graph - [CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6140002: Last Updated: Wed Jun 25 19:47:28 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6140002: Last Updated: Wed Jun 25 23:59:15 2025
 <BR><P>
-<H3>Maximum Stack Usage =       1496 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
+<H3>Maximum Stack Usage =       1504 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
 Board_IMU_Task_Entry(const void*) &rArr; imu_calc::Cali_Acc() &rArr; Matrix&lang;(unsigned char)6, (unsigned char)6&rang;::inv()
 <P>
@@ -4417,8 +4417,8 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;imu_calc::AHRS_update(float*, float*, float*)
 </UL>
 
-<P><STRONG><a name="[e9]"></a>Board_IMU_Task_Entry(const void*)</STRONG> (Thumb, 356 bytes, Stack size 24 bytes, board_imu_task.o(.text._Z20Board_IMU_Task_EntryPKv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 1496<LI>Call Chain = Board_IMU_Task_Entry(const void*) &rArr; imu_calc::Cali_Acc() &rArr; Matrix&lang;(unsigned char)6, (unsigned char)6&rang;::inv()
+<P><STRONG><a name="[e9]"></a>Board_IMU_Task_Entry(const void*)</STRONG> (Thumb, 376 bytes, Stack size 32 bytes, board_imu_task.o(.text._Z20Board_IMU_Task_EntryPKv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 1504<LI>Call Chain = Board_IMU_Task_Entry(const void*) &rArr; imu_calc::Cali_Acc() &rArr; Matrix&lang;(unsigned char)6, (unsigned char)6&rang;::inv()
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Start
@@ -4448,7 +4448,7 @@ Global Symbols
 <BR>[Address Reference Count : 1]<UL><LI> vision_task.o(.text._ZN11vision_portC2Ev)
 </UL>
 <P><STRONG><a name="[d4]"></a>UAV_Gimbal_Task_Entry(const void*)</STRONG> (Thumb, 88 bytes, Stack size 0 bytes, uav_gimbal_task.o(.text._Z21UAV_Gimbal_Task_EntryPKv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 624<LI>Call Chain = UAV_Gimbal_Task_Entry(const void*) &rArr; UAV_Gimbal::update() &rArr; UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
+<BR><BR>[Stack]<UL><LI>Max Depth = 632<LI>Call Chain = UAV_Gimbal_Task_Entry(const void*) &rArr; UAV_Gimbal::update() &rArr; UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;osDelay
 <LI><a href="#[2f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
@@ -4573,7 +4573,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[2f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[304]"></a>UAV_Gimbal::state_change()</STRONG> (Thumb, 448 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal12state_changeEv))
+<P><STRONG><a name="[304]"></a>UAV_Gimbal::state_change()</STRONG> (Thumb, 440 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal12state_changeEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = UAV_Gimbal::state_change() &rArr; UAV_Gimbal::keyboardMouse_ctrl()
 </UL>
 <BR>[Calls]<UL><LI><a href="#[307]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RGB_Led::playMusic(music_note*, unsigned char)
@@ -4622,7 +4622,7 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[2f3]"></a>UAV_Gimbal::update()</STRONG> (Thumb, 42 bytes, Stack size 8 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal6updateEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 624<LI>Call Chain = UAV_Gimbal::update() &rArr; UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
+<BR><BR>[Stack]<UL><LI>Max Depth = 632<LI>Call Chain = UAV_Gimbal::update() &rArr; UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[30f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 <LI><a href="#[310]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
@@ -4643,8 +4643,8 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[30f]"></a>UAV_Gimbal::observer()</STRONG> (Thumb, 1068 bytes, Stack size 192 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal8observerEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 616<LI>Call Chain = UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
+<P><STRONG><a name="[30f]"></a>UAV_Gimbal::observer()</STRONG> (Thumb, 1076 bytes, Stack size 200 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal8observerEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 624<LI>Call Chain = UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[2d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sysTimer_getTimeS
 <LI><a href="#[2d0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::operator ~() const
@@ -4664,7 +4664,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[30f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
-<P><STRONG><a name="[316]"></a>UAV_Gimbal::UAV_Gimbal()</STRONG> (Thumb, 1764 bytes, Stack size 120 bytes, uav_gimbal_task.o(.text._ZN10UAV_GimbalC2Ev), UNUSED)
+<P><STRONG><a name="[316]"></a>UAV_Gimbal::UAV_Gimbal()</STRONG> (Thumb, 1768 bytes, Stack size 120 bytes, uav_gimbal_task.o(.text._ZN10UAV_GimbalC2Ev), UNUSED)
 <BR><BR>[Calls]<UL><LI><a href="#[317]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RTOS_Task::RTOS_Task__sub_object(void(*)(const void*), osPriority, unsigned short, unsigned*)
 <LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Lpf2p::SetCutoffFreq(float, float)
 <LI><a href="#[31c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Judg_Msg1::Judg_Msg1__sub_object()
@@ -4677,7 +4677,7 @@ Global Symbols
 <LI><a href="#[260]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy
 </UL>
 
-<P><STRONG><a name="[2bd]"></a>UAV_Gimbal::UAV_Gimbal__sub_object()</STRONG> (Thumb, 1764 bytes, Stack size 120 bytes, uav_gimbal_task.o(.text._ZN10UAV_GimbalC2Ev))
+<P><STRONG><a name="[2bd]"></a>UAV_Gimbal::UAV_Gimbal__sub_object()</STRONG> (Thumb, 1768 bytes, Stack size 120 bytes, uav_gimbal_task.o(.text._ZN10UAV_GimbalC2Ev))
 <BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = UAV_Gimbal::UAV_Gimbal__sub_object()
 </UL>
 <BR>[Called By]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_GLOBAL__sub_I_UAV_Gimbal_Task.cpp
@@ -5136,10 +5136,10 @@ Global Symbols
 <BR><BR>[Calls]<UL><LI><a href="#[317]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RTOS_Task::RTOS_Task__sub_object(void(*)(const void*), osPriority, unsigned short, unsigned*)
 <LI><a href="#[342]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;PID_Ctrl::PID_Ctrl(float, float, float, float, float, float*)
 <LI><a href="#[2ba]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Graphics_Page::Graphics_Page__sub_object()
+<LI><a href="#[32b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;brushless_motor::brushless_motor__sub_object(unsigned char)
 <LI><a href="#[319]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DJI_Motor::DJI_Motor__sub_object(CAN_Port, unsigned, DJI_MotorType)
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Advanced_PID::Advanced_PID__sub_object(float*)
 <LI><a href="#[d7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Advanced_PID::setParamIndex(unsigned char, unsigned char, unsigned char, unsigned char, unsigned char)
-<LI><a href="#[32b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;brushless_motor::brushless_motor__sub_object(unsigned char)
 </UL>
 
 <P><STRONG><a name="[2bc]"></a>gun::gun__sub_object()</STRONG> (Thumb, 608 bytes, Stack size 104 bytes, guntask.o(.text._ZN3gunC2Ev))

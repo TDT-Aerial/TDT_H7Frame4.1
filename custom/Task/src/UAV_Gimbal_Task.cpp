@@ -234,7 +234,7 @@ void UAV_Gimbal::observer()
     this->local_ENU.r = ENU_euler.y*180/PI;
     //this->local_ENU.y = ENU_euler.z*180/PI + 360*board_imu.attitude_data.yaw_round;
 	//this->local_ENU.y = local_yaw_overround.apply(ENU_euler.z*180/PI);
-	this->local_ENU.y = this->yaw_align(board_imu.attitude_data.yaw_overRound, ENU_euler.z*180/PI);
+	this->local_ENU.y = this->yaw_align(board_imu.FusionAngle.yaw, ENU_euler.z*180/PI);
 	//this->local_ENU.y = board_imu.attitude_data.yaw_overRound;
 	yaw_calc_err = this->local_ENU.y - board_imu.attitude_data.yaw_overRound;
 
@@ -254,9 +254,9 @@ void UAV_Gimbal::observer()
 	this->local_rate_ENU.r = -board_imu.attitude_data.gyro[IMU_Y_ADDRESS_OFFSET]* 180/PI;
 	this->local_rate_ENU.y = board_imu.attitude_data.gyro[IMU_Z_ADDRESS_OFFSET]* 180/PI;
 	
-	this->vision_send_EDN.p = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET];
-	this->vision_send_EDN.r = board_imu.attitude_data.imuAngle[INS_PITCH_ADDRESS_OFFSET];
-	this->vision_send_EDN.y = board_imu.attitude_data.yaw_overRound;
+	this->vision_send_EDN.p = board_imu.FusionAngle.roll;
+	this->vision_send_EDN.r = board_imu.FusionAngle.pitch;
+	this->vision_send_EDN.y = board_imu.FusionAngle.yaw;
 
 	this->pitch_compensating = this->pitch_compensating_fac*(r.y*gravity.z - r.z*gravity.y);
 	this->yaw_compensating = this->yaw_compensating_fac*(r.x*gravity.y - r.y*gravity.x)/cosf((this->pitch_m.canInfo.pos_dps - this->pit_zero_motor_ang)*3.14/180);
@@ -551,8 +551,8 @@ void UAV_Gimbal::return_zero_ctrl()
 
 void UAV_Gimbal::state_change()
 {
-	board_vision.vis_send_dat.vision_send_struct.spinCommand = judg_data_1.judg_dat1.JudgeAbout1.outPostSpin;
-
+	//board_vision.vis_send_dat.vision_send_struct.spinCommand = judg_data_1.judg_dat1.JudgeAbout1.outPostSpin;
+	board_vision.vis_send_dat.vision_send_struct.spinCommand = 1;
 	uint8_t A_Tick = 0;
 	static uint8_t last_A = 0;
 	if (last_A == 0 && board_rc.remoter.dbus_key.A == 1)

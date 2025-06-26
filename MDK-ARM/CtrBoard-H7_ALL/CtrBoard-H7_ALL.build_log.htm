@@ -29,6 +29,57 @@ Project File Date:  06/25/2025
 *** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
   
 Build target 'TDT_H7Frame'
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...
+../custom/Task/inc\GunTask.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(39): warning: In file included from...
+../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...
+../custom/Task/inc\GunTask.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(50): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink\mavlink.h(24): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/common/common.h(29): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/common/../protocol.h(89): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(85): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(87): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(126): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(128): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(240): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_init(&msg->checksum);
+                  ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(245): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(c, &msg->checksum);
+                           ^~~~~~~~~~~~~
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...
+../custom/Task/inc\GunTask.h(12): warning: In file included from...
+../custom/Task/inc/UAV_Gimbal_Task.h(8): warning: In file included from...
+../TDT_Frame/Task/inc\Board_IMU_Task.h(100): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        file offset_file = file("0:imu");
+                                ^
+../custom/Task/src/GunTask.cpp(1): warning: In file included from...
+../custom/Task/inc\GunTask.h(97): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable spd_lable = FloatLable({0,16}, "spd:", &this->motor_spd, 4,1);
+                                                  ^
+../custom/Task/inc\GunTask.h(98): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable differ_lable = FloatLable({0,32}, "differ:", &this->motor_differ, 4,1);
+                                                     ^
+../custom/Task/inc\GunTask.h(99): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        FloatLable freq_lable = FloatLable({0,48}, "freq:", &this->fm_freq, 4,1);
+                                                   ^
+11 warnings generated.
+compiling GunTask.cpp...
 ../custom/Task/src/UAV_Gimbal_Task.cpp(1): warning: In file included from...
 ../custom/Task/inc\UAV_Gimbal_Task.h(4): warning: In file included from...
 ../TDT_Frame/Board/inc\board.h(39): warning: In file included from...
@@ -80,9 +131,9 @@ typedef __packed struct BMI088_RAW_DATA
 11 warnings generated.
 compiling UAV_Gimbal_Task.cpp...
 linking...
-Program Size: Code=118228 RO-data=5860 RW-data=324 ZI-data=140724  
+Program Size: Code=118252 RO-data=5860 RW-data=324 ZI-data=140724  
 FromELF: creating hex file...
-"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 11 Warning(s).
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 22 Warning(s).
 
 <h2>Software Packages used:</h2>
 

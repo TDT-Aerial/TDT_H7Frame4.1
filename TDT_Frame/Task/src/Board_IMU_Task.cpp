@@ -75,8 +75,8 @@ void Board_IMU_Task_Entry(void const *argument)
 
 		
 		board_imu.tempCtrl();
-		board_vision.vis_send_yaw = board_imu.attitude_data.imuAngle[INS_YAW_ADDRESS_OFFSET];
-		board_vision.vis_send_pit = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET];
+		board_vision.vis_send_yaw = board_imu.FusionAngle.yaw;
+		board_vision.vis_send_pit = board_imu.FusionAngle.roll;
 		board_vision.imu_tim = readImuTime;
 		board_vision.SerialPort_Send();
 		
