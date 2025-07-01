@@ -35,8 +35,11 @@
 #define PIT_MOTOR_LIMIT_H 84
 #define PIT_MOTOR_LIMIT_L 17
 #define PIT_MOTOR_ANG_GAIN 1
-#define YAW_SPD_LIM 300
-#define PIT_SPD_LIM 300
+#define YAW_SPD_LIM 50
+#define PIT_SPD_LIM 50
+#define YAW_ACC_LIM 100
+#define PIT_ACC_LIM 100
+#define USE_ACC_FILTER 0
 #define VIS_FOLLOW_ERR 0.5
 #define UAV_GIMBAL_USE_CLASSIC_PID 1
 #define COM_SEND_FREQ_DIV 10
@@ -56,7 +59,11 @@ extern uint32_t UAV_Gimbal_Task_Buff[UAV_GIMBAL_TASK_SIZE];
 
 
 
-
+typedef enum
+{
+	catching,
+	following
+}vision_catch_state;
 
 typedef enum
 {
@@ -208,10 +215,19 @@ public:
 	Quaternion gravity_vec;
 	Quaternion gimbal_quat_enu;
 	vec3D gravity;
-
-    spdLimitedFilter yaw_target_f = spdLimitedFilter(YAW_SPD_LIM);
-    spdLimitedFilter pit_target_f = spdLimitedFilter(PIT_SPD_LIM);
-
+	
+	vision_catch_state vis_catch_sta;
+	uint8_t spd_limit_index = 0;
+	float acceptable_vis_err = 0;
+#if USE_ACC_FILTER
+	accLimitedFilter yaw_target_f = accLimitedFilter(YAW_SPD_LIM, YAW_ACC_LIM);
+    accLimitedFilter pit_target_f = accLimitedFilter(PIT_SPD_LIM, PIT_ACC_LIM);
+#else
+	float yaw_spd_limit[2] = {50, 300};
+	float pit_spd_limit[2] = {50, 300};
+    spdLimitedFilter yaw_target_f = spdLimitedFilter(yaw_spd_limit[0]);
+    spdLimitedFilter pit_target_f = spdLimitedFilter(pit_spd_limit[0]);
+#endif
 	overRoundAng local_yaw_overround;
 	overRoundAng vis_yaw_overround;	
 
@@ -245,12 +261,12 @@ public:
 //		{0.005,0,0,0.01,(float)4}
 //	};
 	PidParam yaw_classic_base[2] = {
-		{20,200,0.25,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-		{20,200,0.25,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
+		{20,400,0,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
+		{20,400,0.7,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
 	};
 	PidParam yaw_rate_classic_base[2] = {
-		{80,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1},
-		{70,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1}
+		{40,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1},
+		{40,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1}
 	};
 	PidParam pit_classic_base[2] = {
 		{30,300,0,0.1,300},
@@ -290,7 +306,7 @@ public:
 		{3.5,100,0.05,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}
     };
     BasePidParam yaw_rate_base[GIMBAL_PID_PLAN_NUM] = {
-        {80,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)},
+        {40,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)},
         {40,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)},
 		{100,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)}
     };
@@ -299,22 +315,7 @@ public:
 	music_note build_voice[3];
 	music_note unbuild_voice[3];
 	Lpf2p vis_filter;
-//    BasePidParam pit_base[GIMBAL_PID_PLAN_NUM] = {
-//        {35,150,0.01f,0.1f,300},
-//        {20,100,0.005f,0,300}
-//    };
-//    BasePidParam pit_rate_base[GIMBAL_PID_PLAN_NUM] = {
-//        {0.02,5,0,0.01,(float)4},
-//        {0.02,5,0,0.01,(float)4}
-//    };
-//    BasePidParam yaw_base[GIMBAL_PID_PLAN_NUM] = {
-//        {3.5f,0,0.001f,0.1f,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-//        {3.1f,300,0.1f,0.1f,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}
-//    };
-//    BasePidParam yaw_rate_base[GIMBAL_PID_PLAN_NUM] = {
-//        {300,2500,0,0.1f,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)},
-//        {300,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)}
-//    };
+
     AdvancedDifferParam yaw_diff[GIMBAL_PID_PLAN_NUM] = {
         {0,0.5,1},
         {0,0.5,0.1},
@@ -327,6 +328,9 @@ public:
     };
 	 
 	differ yaw_differ = differ(0.01, 100);
+	differ pitch_differ = differ(0.01, 100);
+	differ yaw_differ2 = differ(0.01, 100);
+	differ pitch_differ2 = differ(0.01, 100);
 
 	uint8_t rt0_state = 0;
 	MotionState yaw_tar;
@@ -340,10 +344,11 @@ public:
     float pit_ff = 0;
     float yaw_rate_ff = 0;
     float yaw_ff = 0;
+	
 	float yaw_ff_k[GIMBAL_PID_PLAN_NUM] = {1,2,0.5};
-	float yaw_rate_ff_k = -20;
-	float pit_ff_k = 1;
-	float pit_rate_ff_k = 0.15f;
+	float yaw_rate_ff_k[GIMBAL_PID_PLAN_NUM] = {20,20,0};
+	float pit_ff_k[GIMBAL_PID_PLAN_NUM] = {1, 1, 0};
+	float pit_rate_ff_k[GIMBAL_PID_PLAN_NUM] = {0.001f,0.0001f,0};
 	float pit_phy_zero = -14.4967709;
 	
 /*
@@ -379,6 +384,8 @@ z=-0.1849211127362
 	
 	float d_euler_[3][1];
 	
+	Matrix<3,1> target_d_euler;
+	Matrix<3,1> target_body_angle_speed;
 	Matrix<3,1> body_angle_speed;
 	Matrix<3,1> d_euler;
 	Matrix<3,1> real_body_angle_speed;

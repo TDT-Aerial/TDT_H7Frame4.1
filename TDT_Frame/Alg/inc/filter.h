@@ -157,6 +157,32 @@ public:
 	}
 };
 
+class accLimitedFilter
+{
+public:
+	float max_acc;
+	float max_spd;
+	float value;
+	float spd;
+	float max_d_spd;
+	float max_d_value_p;
+	float max_d_value_n;
+	Cycle filter_cycle;
+	accLimitedFilter(float max_spd_, float max_acc_) : max_acc(max_acc_),max_spd(max_spd_){}
+	float calc(float v)
+	{
+		float d_t_s = (float)filter_cycle.get_Cycle()/1e6f;
+		max_d_spd = max_acc*d_t_s;
+		max_d_value_p = MIN((spd + max_d_spd), max_spd)*d_t_s;
+		max_d_value_n = MAX((spd - max_d_spd), -max_spd)*d_t_s;
+		
+		
+		LIMIT_MIN_MAX(v, value+max_d_value_n, value+max_d_value_p);
+		spd = (v - value)/d_t_s;
+		value = v;
+		return value;
+	}
+};
 
 template <typename T, int WindowSize>
 class MovingAverageFilter {

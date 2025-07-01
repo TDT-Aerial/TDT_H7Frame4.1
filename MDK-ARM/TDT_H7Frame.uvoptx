@@ -647,6 +647,21 @@
           <WinNumber>2</WinNumber>
           <ItemText>\\CtrBoard_H7_ALL\../custom/Task/src/UAV_Gimbal_Task.cpp\gimbal.yaw_rate_pid</ItemText>
         </Ww>
+        <Ww>
+          <count>43</count>
+          <WinNumber>2</WinNumber>
+          <ItemText>wExpected</ItemText>
+        </Ww>
+        <Ww>
+          <count>44</count>
+          <WinNumber>2</WinNumber>
+          <ItemText>pchMessage[29]</ItemText>
+        </Ww>
+        <Ww>
+          <count>45</count>
+          <WinNumber>2</WinNumber>
+          <ItemText>pchMessage[30]</ItemText>
+        </Ww>
       </WatchWindow2>
       <Tracepoint>
         <THDelay>0</THDelay>
@@ -2514,7 +2529,7 @@
       <GroupNumber>21</GroupNumber>
       <FileNumber>138</FileNumber>
       <FileType>8</FileType>
-      <tvExp>0</tvExp>
+      <tvExp>1</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\custom\Task\src\UAV_Gimbal_Task.cpp</PathWithFileName>

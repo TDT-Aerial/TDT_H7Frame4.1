@@ -58,7 +58,7 @@ pit_rate_pid(Advanced_PID(&local_rate_ENU.p))
 
     pit_pid.setBasePidArray(pit_base, GIMBAL_PID_PLAN_NUM);
     //pit_pid.setAdDifferArray(pit_diff, GIMBAL_PID_PLAN_NUM);
-   // pit_pid.setFfValueArray(&this->pit_ff, 1);
+	//pit_pid.setFfValueArray(&this->pit_ff, 1);
 
     yaw_rate_pid.setBasePidArray(yaw_rate_base, GIMBAL_PID_PLAN_NUM);
     pit_rate_pid.setBasePidArray(pit_rate_base, GIMBAL_PID_PLAN_NUM);
@@ -94,7 +94,7 @@ pit_rate_pid(Advanced_PID(&local_rate_ENU.p))
 	pit_classic_pid.fbValuePtr[0] = &local_ENU.p;
 	pit_classic_pid.fbValuePtr[1] = &local_ENU.p;
 	
-	//pit_classic_pid.FfValuePtr = &pit_ff;
+	pit_classic_pid.FfValuePtr = &pit_ff;
 
 	pit_rate_classic_pid.setPlanNum(2);
 	pit_rate_classic_pid.paramPtr = pit_rate_classic_base;
@@ -283,28 +283,28 @@ void UAV_Gimbal::observer()
 void UAV_Gimbal::yaw_ctrl()
 {
 
-	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
-	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
+//	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
+//	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
 
-	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
-	this->yaw_rate_ff = this->yaw_compensating;
+//	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
+//	this->yaw_rate_ff = this->yaw_compensating;
 
-//	this->yaw_classic_pid.Calc(
-	
-	yaw_m.setPosition(this->local_target_ENU.y);
-//	yaw_m.setCurrent(this->yaw_compensating);
+////	this->yaw_classic_pid.Calc(
+//	
+//	yaw_m.setPosition(this->local_target_ENU.y);
+////	yaw_m.setCurrent(this->yaw_compensating);
 }
 
 void UAV_Gimbal::pitch_ctrl()
 {
-	local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
+//	local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
 
-	
-	//this->pit_rate_ff = this->pit_rate_ff_k * sinf((this->local_ENU.p - pit_phy_zero) * PI/180);
-	this->pit_rate_ff = this->pitch_compensating;
-	
-	pitch_m.setPosition(this->local_target_ENU.p);
-//	pitch_m.setCurrent(this->pitch_compensating);
+//	
+//	//this->pit_rate_ff = this->pit_rate_ff_k * sinf((this->local_ENU.p - pit_phy_zero) * PI/180);
+//	this->pit_rate_ff = this->pitch_compensating;
+//	
+//	pitch_m.setPosition(this->local_target_ENU.p);
+////	pitch_m.setCurrent(this->pitch_compensating);
 }
 
 void UAV_Gimbal::roll_ctrl()
@@ -314,13 +314,48 @@ void UAV_Gimbal::roll_ctrl()
 
 void UAV_Gimbal::gimbal_ctrl()
 {
-	//local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
-	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
-	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
-	this->yaw_rate_ff = this->yaw_compensating;
+	/*
+	remoter_ctrl,
+	vision_ctrl,
+	vision_debug,
+	cruise,
+	*/
+//	//if (gim_sta == remoter_ctrl || gim_sta == vision_ctrl || gim_sta == vision_debug || gim_sta == cruise)
+//	{
+//		local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
+//		local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
+//	}
+	if (gim_sta == vision_ctrl || gim_sta == vision_debug)
+	{
+		if (vis_catch_sta == catching)
+		{
+			yaw_target_f.max_spd = yaw_spd_limit[0];
+			pit_target_f.max_spd = pit_spd_limit[0];
+			local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
+			local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
+		}
+		else
+		{
+			yaw_target_f.max_spd = yaw_spd_limit[1];
+			pit_target_f.max_spd = pit_spd_limit[1];
+			yaw_target_f.calc(local_target_ENU.y);
+			pit_target_f.calc(local_target_ENU.p);
+		}
+	}
+	else
+	{
+		yaw_target_f.max_spd = yaw_spd_limit[1];
+		pit_target_f.max_spd = pit_spd_limit[1];
+		pit_target_f.calc(local_target_ENU.p);
+		yaw_target_f.calc(local_target_ENU.y);
+	}
 	
-	local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
-	this->pit_rate_ff = this->pitch_compensating;
+	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
+	float d_pit = this->pitch_differ.calc(this->local_target_ENU.p);
+	
+	
+	
+	
 	
 	float w[3][3] = {
 		1,                  0,                  -sinf(ENU_euler.y),
@@ -332,10 +367,25 @@ void UAV_Gimbal::gimbal_ctrl()
 	float real_body_ang_speed[3][1] = {this->local_rate_ENU.p, this->local_rate_ENU.r, this->local_rate_ENU.y};
 	this->real_body_angle_speed = real_body_ang_speed;
 	this->real_d_euler = W.inv()*this->real_body_angle_speed;
+	
+	
 	this->yaw_classic_pid.Calc(local_target_ENU.y);
 	this->pit_classic_pid.Calc(local_target_ENU.p);
 	
-	//float d_euler_[3][1] = {pit_classic_pid.result, 0, yaw_classic_pid.result};
+	float target_d_euler_[3][1] = {d_pit, real_d_euler.data[1][0], d_yaw};
+	this->target_d_euler = target_d_euler_;
+	this->target_body_angle_speed = W*this->target_d_euler;
+	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*this->target_body_angle_speed.data[2][0];
+	this->pit_ff = this->pit_ff_k[this->now_plan_num]*this->target_body_angle_speed.data[0][0];
+	
+	float dd_yaw = this->yaw_differ2.calc(this->target_body_angle_speed.data[2][0]);
+	float dd_pit = this->pitch_differ2.calc(this->target_body_angle_speed.data[0][0]);
+	
+	this->yaw_rate_ff = this->yaw_compensating + this->yaw_rate_ff_k[this->now_plan_num]*dd_yaw;
+	this->pit_rate_ff = this->pitch_compensating + this->pit_rate_ff_k[this->now_plan_num]*dd_pit;
+	
+	
+	
 	d_euler_[0][0] = pit_classic_pid.result;
 	d_euler_[1][0] = real_d_euler.data[1][0];
 	d_euler_[2][0] = yaw_classic_pid.result;
@@ -551,8 +601,8 @@ void UAV_Gimbal::return_zero_ctrl()
 
 void UAV_Gimbal::state_change()
 {
-	//board_vision.vis_send_dat.vision_send_struct.spinCommand = judg_data_1.judg_dat1.JudgeAbout1.outPostSpin;
-	board_vision.vis_send_dat.vision_send_struct.spinCommand = 1;
+	board_vision.vis_send_dat.vision_send_struct.spinCommand = judg_data_1.judg_dat1.JudgeAbout1.outPostSpin;
+	//board_vision.vis_send_dat.vision_send_struct.spinCommand = 1;
 	uint8_t A_Tick = 0;
 	static uint8_t last_A = 0;
 	if (last_A == 0 && board_rc.remoter.dbus_key.A == 1)
@@ -592,11 +642,14 @@ void UAV_Gimbal::state_change()
 		this->gim_sta = gim_deforce;
 	}
 	
+	
+	
 	switch (this->gim_sta)
 	{
 		case init_cali:
 			this->gim_sta = return_zero;
 		case remoter_ctrl:
+			
 			if (board_vision.vis_online && (board_rc.remoter.dbus_joy.SW1 == RC::Up || board_rc.remoter.Right_jump) && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0)
 			{
 				this->gim_sta = vision_ctrl;
@@ -625,6 +678,7 @@ void UAV_Gimbal::state_change()
 			if (!(board_vision.vis_online && (board_rc.remoter.dbus_joy.SW1 == RC::Up || board_rc.remoter.Right_jump) && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
 				this->gim_sta = remoter_ctrl;
+				vis_catch_sta = catching;
 			}
 			
 			break;
@@ -632,6 +686,7 @@ void UAV_Gimbal::state_change()
 			if (!(board_vision.vis_online && board_rc.remoter.dbus_joy.SW1 == RC::Down && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
 				this->gim_sta = remoter_ctrl;
+				vis_catch_sta = catching;
 			}
 			
 			break;
@@ -783,6 +838,13 @@ void UAV_Gimbal::remoter_control()
 
 void UAV_Gimbal::vision_control()
 {
+	this->acceptable_vis_err = atanf(10 / board_vision.vis_recv_dat.vision_recv_struct.distance) * 180/3.14;
+	
+	if (fabsf(this->local_ENU.y - this->vision_recv_ENU.y) <= this->acceptable_vis_err && fabsf(this->local_ENU.p - this->vision_recv_ENU.p) <= this->acceptable_vis_err)
+		this->vis_catch_sta = following;
+	
+	
+	
 	if (board_vision.vis_recv_dat.vision_recv_struct.objID == 8)
 	{
 		base_hit_pit += board_rc.remoter.main_channels.ele*UAV_GIMBAL_BASE_HIT_REMOTER_SENS;

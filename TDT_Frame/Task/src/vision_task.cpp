@@ -27,16 +27,19 @@ void vision_port::SerialPort_Handler(uint8_t* data, uint16_t len)
 //	last_rx_time = (float)SerialPort_recvTime()/1e6f;
 	float recvTime = (float)SerialPort_recvTime()/1e6f;
 	this->handle_tim = sysTimer_getTimeS() - recvTime;
-	if (vis_recv_buf[0] == 0xA5 && Verify_CRC16_Check_Sum((uint8_t*)&vis_recv_buf, sizeof(vis_recv_dat)))
+	if (Verify_CRC16_Check_Sum((uint8_t*)&vis_recv_buf, sizeof(vis_recv_dat)))
 	{
-		rx_freq = 1.0f/(sysTimer_getHalTimeS() - last_rx_time);
-		//rx_freq = (sysTimer_getHalTimeS() - last_rx_time);
-		last_rx_time = sysTimer_getHalTimeS();
-		memcpy(vis_recv_dat.data,vis_recv_buf,VIS_RECV_BUF_LEN);
-		vis_time_match.timeFixed(vis_recv_dat.vision_recv_struct.recvTime, sizeof(vis_recv_dat),recvTime);
-		this->tim_err = vis_recv_dat.vision_recv_struct.recvTime - (recvTime + fixed_time);
-		fixed_time = vis_recv_dat.vision_recv_struct.recvTime -  recvTime;
-		
+		if (vis_recv_buf[0] == 0xA5 && (vis_recv_buf[sizeof(vis_recv_dat) - 1] != 0 || vis_recv_buf[sizeof(vis_recv_dat) - 1] != 0))
+		{
+			rx_freq = 1.0f/(sysTimer_getTimeS() - last_rx_time);
+			//rx_freq = (sysTimer_getHalTimeS() - last_rx_time);
+			last_rx_time = sysTimer_getTimeS();
+			memcpy(vis_recv_dat.data,vis_recv_buf,VIS_RECV_BUF_LEN);
+			vis_time_match.timeFixed(vis_recv_dat.vision_recv_struct.recvTime, sizeof(vis_recv_dat),recvTime);
+			this->tim_err = vis_recv_dat.vision_recv_struct.recvTime - (recvTime + fixed_time);
+			fixed_time = vis_recv_dat.vision_recv_struct.recvTime -  recvTime;
+			
+		}
 	}
 	
 //	if (vis_recv_buf[0] == 0xA5)
@@ -69,7 +72,7 @@ void vision_port::SerialPort_Send()
 
 void vision_port::vis_online_check()
 {
-	if (sysTimer_getTimeUs() - this->SerialPort_recvTime() > VIS_OFFLINE_TIM)
+	if (sysTimer_getTimeS() - last_rx_time > VIS_OFFLINE_TIM/1e6f)
 	{
 		this->vis_online = 0;
 	}

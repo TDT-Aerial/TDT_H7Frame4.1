@@ -162,9 +162,10 @@ uint16_t Get_CRC16_Check_Sum(uint8_t *pchMessage,uint32_t dwLength,uint16_t wCRC
  * @param[in] dwLength Stream length = Data + checksum 
  * @retval True or False (CRC Verify Result) 
 */
+uint16_t wExpected = 0; 
 uint32_t Verify_CRC16_Check_Sum(uint8_t *pchMessage, uint32_t dwLength) 
 { 
-	uint16_t wExpected = 0; 
+	
 	if ((pchMessage == NULL) || (dwLength <= 2)) 
 	{ 
 		return 0; 
