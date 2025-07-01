@@ -3,7 +3,7 @@
 <title>Static Call Graph - [CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6140002: Last Updated: Tue Jun 24 21:01:26 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 6140002: Last Updated: Tue Jul  1 16:38:43 2025
 <BR><P>
 <H3>Maximum Stack Usage =       1496 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -834,7 +834,7 @@ Global Symbols
 <LI><a href="#[20a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
 <LI><a href="#[1eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_PCD_MspInit
 <LI><a href="#[306]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::UAV_Gimbal()
-<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[141]"></a>_memset$wrapper</STRONG> (Thumb, 18 bytes, Stack size 8 bytes, memseta.o(.text), UNUSED)
@@ -886,7 +886,7 @@ Global Symbols
 <LI><a href="#[e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RGB_Led::LedTask_Entry(const void*)
 <LI><a href="#[316]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;TimeSimultaneity::timeFixed(float, int, int, float)
 <LI><a href="#[100]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;vision_port::SerialPort_Handler(unsigned char*, unsigned short)
-<LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
+<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
 <LI><a href="#[32a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Pid::Calculate(double, double, int, float*, float)
 </UL>
 
@@ -4178,7 +4178,7 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;EulerCoorTrans(Euler_Ang, Euler_Ang)
 <LI><a href="#[2c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;QuatCoorTrans(Quaternion, Euler_Ang)
-<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[c6]"></a>Motor_Send(const void*)</STRONG> (Thumb, 22 bytes, Stack size 0 bytes, can_motor.o(.text._Z10Motor_SendPKv))
@@ -4258,7 +4258,7 @@ Global Symbols
 <LI><a href="#[2b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quat2Euler(Quaternion)
 <LI><a href="#[2b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Euler2Quat(Euler_Ang)
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<BR>[Called By]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[c9]"></a>File_Task_Entry(const void*)</STRONG> (Thumb, 112 bytes, Stack size 0 bytes, files_manager.o(.text._Z15File_Task_EntryPKv))
@@ -4386,7 +4386,7 @@ Global Symbols
 <LI><a href="#[10e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_Motor::onforceExcute()
 <LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_Motor::deforceExcute()
 <LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DM_Motor::setCurrent(float)
-<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
+<LI><a href="#[301]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
 </UL>
 
 <P><STRONG><a name="[e7]"></a>my_sqrt(float)</STRONG> (Thumb, 64 bytes, Stack size 0 bytes, my_math.o(.text._Z7my_sqrtf))
@@ -4467,7 +4467,7 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[2f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::state_machine()
 </UL>
 
-<P><STRONG><a name="[2ec]"></a>UAV_Gimbal::gimbal_ctrl()</STRONG> (Thumb, 472 bytes, Stack size 160 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal11gimbal_ctrlEv))
+<P><STRONG><a name="[2ec]"></a>UAV_Gimbal::gimbal_ctrl()</STRONG> (Thumb, 520 bytes, Stack size 160 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal11gimbal_ctrlEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 304<LI>Call Chain = UAV_Gimbal::gimbal_ctrl() &rArr; Matrix&lang;(unsigned char)3, (unsigned char)3&rang;::inv()
 </UL>
 <BR>[Calls]<UL><LI><a href="#[2ee]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;differ::calc(float)
@@ -4482,11 +4482,11 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[301]"></a>UAV_Gimbal::limit_check()</STRONG> (Thumb, 160 bytes, Stack size 0 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal11limit_checkEv))
+<P><STRONG><a name="[302]"></a>UAV_Gimbal::limit_check()</STRONG> (Thumb, 160 bytes, Stack size 0 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal11limit_checkEv))
 <BR><BR>[Called By]<UL><LI><a href="#[2e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[2f4]"></a>UAV_Gimbal::state_change()</STRONG> (Thumb, 448 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal12state_changeEv))
+<P><STRONG><a name="[2f4]"></a>UAV_Gimbal::state_change()</STRONG> (Thumb, 464 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal12state_changeEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = UAV_Gimbal::state_change() &rArr; UAV_Gimbal::keyboardMouse_ctrl()
 </UL>
 <BR>[Calls]<UL><LI><a href="#[2f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RGB_Led::playMusic(music_note*, unsigned char)
@@ -4507,8 +4507,10 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[2f9]"></a>UAV_Gimbal::vision_control()</STRONG> (Thumb, 308 bytes, Stack size 8 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal14vision_controlEv))
-<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = UAV_Gimbal::vision_control()
+<P><STRONG><a name="[2f9]"></a>UAV_Gimbal::vision_control()</STRONG> (Thumb, 448 bytes, Stack size 16 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal14vision_controlEv))
+<BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = UAV_Gimbal::vision_control() &rArr; __hardfp_atanf
+</UL>
+<BR>[Calls]<UL><LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::state_machine()
 </UL>
@@ -4520,8 +4522,8 @@ Global Symbols
 <P><STRONG><a name="[2fc]"></a>UAV_Gimbal::return_zero_ctrl()</STRONG> (Thumb, 146 bytes, Stack size 40 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal16return_zero_ctrlEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 384<LI>Call Chain = UAV_Gimbal::return_zero_ctrl() &rArr; DynPath::plan() &rArr; DynPath::pathFunc(float) &rArr; __hardfp_pow &rArr; sqrt
 </UL>
-<BR>[Calls]<UL><LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
-<LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::start_plan(float, MotionState)
+<BR>[Calls]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
+<LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::start_plan(float, MotionState)
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::state_machine()
 </UL>
@@ -4537,17 +4539,17 @@ Global Symbols
 <P><STRONG><a name="[2e3]"></a>UAV_Gimbal::update()</STRONG> (Thumb, 42 bytes, Stack size 8 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal6updateEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 624<LI>Call Chain = UAV_Gimbal::update() &rArr; UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
 </UL>
-<BR>[Calls]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
-<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
+<BR>[Calls]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[301]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
 <LI><a href="#[2f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::state_machine()
 <LI><a href="#[2f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::state_change()
-<LI><a href="#[301]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::limit_check()
+<LI><a href="#[302]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::limit_check()
 <LI><a href="#[2ec]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::gimbal_ctrl()
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal_Task_Entry(const void*)
 </UL>
 
-<P><STRONG><a name="[300]"></a>UAV_Gimbal::ComSend()</STRONG> (Thumb, 328 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal7ComSendEv))
+<P><STRONG><a name="[301]"></a>UAV_Gimbal::ComSend()</STRONG> (Thumb, 328 bytes, Stack size 24 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal7ComSendEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 140<LI>Call Chain = UAV_Gimbal::ComSend() &rArr; canTx(unsigned char*, FDCAN_HandleTypeDef*, unsigned) &rArr; fdcanx_send_data &rArr; HAL_FDCAN_AddMessageToTxFifoQ &rArr; FDCAN_CopyMessageToRAM
 </UL>
 <BR>[Calls]<UL><LI><a href="#[2c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sysTimer_getTimeS
@@ -4556,25 +4558,25 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
-<P><STRONG><a name="[2ff]"></a>UAV_Gimbal::observer()</STRONG> (Thumb, 1060 bytes, Stack size 192 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal8observerEv))
+<P><STRONG><a name="[300]"></a>UAV_Gimbal::observer()</STRONG> (Thumb, 1060 bytes, Stack size 192 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal8observerEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 616<LI>Call Chain = UAV_Gimbal::observer() &rArr; EulerCoorTrans(Euler_Ang, Euler_Ang) &rArr; QuatCoorTrans(Quaternion, Euler_Ang) &rArr; Euler2Quat(Euler_Ang) &rArr; Quaternion::operator *(const Quaternion&) const &rArr; __hardfp_sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[2c3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sysTimer_getTimeS
 <LI><a href="#[2c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::operator ~() const
 <LI><a href="#[2c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;EulerCoorTrans(Euler_Ang, Euler_Ang)
 <LI><a href="#[2b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Euler2Quat(Euler_Ang)
-<LI><a href="#[302]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::norm() const
+<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::norm() const
 <LI><a href="#[305]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::yaw_align(float, float)
 <LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr8
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
-<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2e3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::update()
 </UL>
 
 <P><STRONG><a name="[305]"></a>UAV_Gimbal::yaw_align(float, float)</STRONG> (Thumb, 68 bytes, Stack size 0 bytes, uav_gimbal_task.o(.text._ZN10UAV_Gimbal9yaw_alignEff))
-<BR><BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<BR><BR>[Called By]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[306]"></a>UAV_Gimbal::UAV_Gimbal()</STRONG> (Thumb, 1764 bytes, Stack size 120 bytes, uav_gimbal_task.o(.text._ZN10UAV_GimbalC2Ev), UNUSED)
@@ -5205,7 +5207,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[171]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sysTimer_getHalTimeUs
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;MahonyAHRSupdateIMU(float*, float, float, float, float, float, float)
-<LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
+<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
 <LI><a href="#[32a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Pid::Calculate(double, double, int, float*, float)
 <LI><a href="#[329]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Pid::Clear()
 </UL>
@@ -5364,11 +5366,11 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[306]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::UAV_Gimbal()
 </UL>
 
-<P><STRONG><a name="[2fd]"></a>DynPath::start_plan(float, MotionState)</STRONG> (Thumb, 20 bytes, Stack size 0 bytes, dynamicpathplan.o(.text._ZN7DynPath10start_planEf11MotionState))
+<P><STRONG><a name="[2fe]"></a>DynPath::start_plan(float, MotionState)</STRONG> (Thumb, 20 bytes, Stack size 0 bytes, dynamicpathplan.o(.text._ZN7DynPath10start_planEf11MotionState))
 <BR><BR>[Called By]<UL><LI><a href="#[2fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::return_zero_ctrl()
 </UL>
 
-<P><STRONG><a name="[2fe]"></a>DynPath::plan()</STRONG> (Thumb, 296 bytes, Stack size 80 bytes, dynamicpathplan.o(.text._ZN7DynPath4planEv))
+<P><STRONG><a name="[2ff]"></a>DynPath::plan()</STRONG> (Thumb, 296 bytes, Stack size 80 bytes, dynamicpathplan.o(.text._ZN7DynPath4planEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 344<LI>Call Chain = DynPath::plan() &rArr; DynPath::pathFunc(float) &rArr; __hardfp_pow &rArr; sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_ul2f
@@ -5384,7 +5386,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_pow
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
+<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
 </UL>
 
 <P><STRONG><a name="[34a]"></a>DynPath::pathFunc(float)</STRONG> (Thumb, 106 bytes, Stack size 48 bytes, dynamicpathplan.o(.text._ZN7DynPath8pathFuncEf))
@@ -5392,7 +5394,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_pow
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2fe]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
+<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DynPath::plan()
 </UL>
 
 <P><STRONG><a name="[34c]"></a>RGB_Led::music_play()</STRONG> (Thumb, 236 bytes, Stack size 16 bytes, led_task.o(.text._ZN7RGB_Led10music_playEv))
@@ -5659,7 +5661,7 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 80<LI>Call Chain = imu_calc::GetAngle(float*, float*, float*, float*) &rArr; __hardfp_atan2f
 </UL>
 <BR>[Calls]<UL><LI><a href="#[35d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Board_IMU_Task_Entry(const void*)
 </UL>
@@ -5882,12 +5884,12 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> vision_task.o(.text._GLOBAL__sub_I_vision_task.cpp)
 </UL>
-<P><STRONG><a name="[302]"></a>Quaternion::norm() const</STRONG> (Thumb, 66 bytes, Stack size 16 bytes, uav_gimbal_task.o(.text._ZNK10Quaternion4normEv))
+<P><STRONG><a name="[303]"></a>Quaternion::norm() const</STRONG> (Thumb, 66 bytes, Stack size 16 bytes, uav_gimbal_task.o(.text._ZNK10Quaternion4normEv))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = Quaternion::norm() const &rArr; __hardfp_sqrt
 </UL>
 <BR>[Calls]<UL><LI><a href="#[36a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrt
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<BR>[Called By]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[2c1]"></a>Quaternion::operator ~() const</STRONG> (Thumb, 102 bytes, Stack size 16 bytes, quat.o(.text._ZNK10QuaternioncoEv))
@@ -5896,7 +5898,7 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[36a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sqrt
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;QuatCoorTrans(Quaternion, Euler_Ang)
-<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[d2]"></a>Quaternion::operator *(const Quaternion&) const</STRONG> (Thumb, 148 bytes, Stack size 48 bytes, quat.o(.text._ZNK10QuaternionmlERKS_))
@@ -6551,8 +6553,8 @@ Global Symbols
 <LI><a href="#[104]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;brushless_motor::init()
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RC_HandleTask(const void*)
 <LI><a href="#[2ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;spdLimitedFilter::calc(float)
-<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
-<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
+<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[301]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::ComSend()
 <LI><a href="#[32e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;gun::excutePos()
 <LI><a href="#[2bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;gun::gun_update()
 </UL>
@@ -7120,9 +7122,9 @@ Global Symbols
 <P><STRONG><a name="[3f1]"></a>__ARM_fpclassifyf</STRONG> (Thumb, 38 bytes, Stack size 0 bytes, fpclassifyf.o(i.__ARM_fpclassifyf))
 <BR><BR>[Called By]<UL><LI><a href="#[341]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_tanf
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
-<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
+<LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
 <LI><a href="#[35d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 
 <P><STRONG><a name="[3e6]"></a>__aligned_malloc</STRONG> (Thumb, 72 bytes, Stack size 40 bytes, mallocra.o(i.__aligned_malloc$realloc))
@@ -7157,7 +7159,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quat2Euler(Quaternion)
 </UL>
 
-<P><STRONG><a name="[303]"></a>__hardfp_asinf</STRONG> (Thumb, 258 bytes, Stack size 16 bytes, asinf.o(i.__hardfp_asinf))
+<P><STRONG><a name="[304]"></a>__hardfp_asinf</STRONG> (Thumb, 258 bytes, Stack size 16 bytes, asinf.o(i.__hardfp_asinf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = __hardfp_asinf &rArr; sqrtf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[3f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sqrtf
@@ -7168,7 +7170,7 @@ Global Symbols
 <LI><a href="#[3f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_fpclassifyf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[2dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;imu_calc::GetAngle(float*, float*, float*, float*)
-<LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 
 <P><STRONG><a name="[3f5]"></a>__hardfp_atan</STRONG> (Thumb, 402 bytes, Stack size 40 bytes, atan.o(i.__hardfp_atan))
@@ -7205,14 +7207,15 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[2dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;imu_calc::GetAngle(float*, float*, float*, float*)
 </UL>
 
-<P><STRONG><a name="[304]"></a>__hardfp_atanf</STRONG> (Thumb, 296 bytes, Stack size 16 bytes, atanf.o(i.__hardfp_atanf))
+<P><STRONG><a name="[2fd]"></a>__hardfp_atanf</STRONG> (Thumb, 296 bytes, Stack size 16 bytes, atanf.o(i.__hardfp_atanf))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = __hardfp_atanf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[3f2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_underflow
 <LI><a href="#[3f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_infnan
 <LI><a href="#[3f1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__ARM_fpclassifyf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<BR>[Called By]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<LI><a href="#[2f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::vision_control()
 </UL>
 
 <P><STRONG><a name="[2d2]"></a>__hardfp_cos</STRONG> (Thumb, 158 bytes, Stack size 32 bytes, cos.o(i.__hardfp_cos))
@@ -7235,7 +7238,7 @@ Global Symbols
 <LI><a href="#[3f4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_invalid
 <LI><a href="#[3f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__mathlib_flt_infnan
 </UL>
-<BR>[Called By]<UL><LI><a href="#[2ff]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
+<BR>[Called By]<UL><LI><a href="#[300]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UAV_Gimbal::observer()
 </UL>
 <BR>[Address Reference Count : 2]<UL><LI> quat.o(.text._Z10Euler2Quat9Euler_Ang)
 <LI> uav_gimbal_task.o(.text._ZN10UAV_Gimbal11gimbal_ctrlEv)
@@ -7297,7 +7300,7 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::operator *(const Quaternion&) const
 <LI><a href="#[2c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::operator ~() const
-<LI><a href="#[302]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::norm() const
+<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Quaternion::norm() const
 </UL>
 
 <P><STRONG><a name="[35a]"></a>__hardfp_sqrtf</STRONG> (Thumb, 58 bytes, Stack size 16 bytes, sqrtf.o(i.__hardfp_sqrtf))
@@ -7410,8 +7413,8 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[341]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_tanf
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
-<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 
 <P><STRONG><a name="[3f8]"></a>__mathlib_flt_infnan2</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, funder.o(i.__mathlib_flt_infnan2))
@@ -7422,15 +7425,15 @@ Global Symbols
 <BR><BR>[Called By]<UL><LI><a href="#[341]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_tanf
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
 <LI><a href="#[ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cosf
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 
 <P><STRONG><a name="[3f2]"></a>__mathlib_flt_underflow</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, funder.o(i.__mathlib_flt_underflow))
 <BR><BR>[Called By]<UL><LI><a href="#[341]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_tanf
 <LI><a href="#[cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_sinf
-<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
+<LI><a href="#[2fd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atanf
 <LI><a href="#[35d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 
 <P><STRONG><a name="[3fc]"></a>__mathlib_rredf2</STRONG> (Thumb, 316 bytes, Stack size 20 bytes, rredf.o(i.__mathlib_rredf2))
@@ -7473,7 +7476,7 @@ Global Symbols
 <LI><a href="#[2d2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_cos
 <LI><a href="#[35d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2f
 <LI><a href="#[2b9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_atan2
-<LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 <LI><a href="#[2ba]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asin
 </UL>
 
@@ -7509,7 +7512,7 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[3e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__set_errno
 </UL>
-<BR>[Called By]<UL><LI><a href="#[303]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
+<BR>[Called By]<UL><LI><a href="#[304]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__hardfp_asinf
 </UL>
 <P>
 <H3>

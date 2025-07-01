@@ -311,12 +311,25 @@ void UAV_Gimbal::roll_ctrl()
 
 void UAV_Gimbal::gimbal_ctrl()
 {
-	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
-	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
-	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
-	this->yaw_rate_ff = this->yaw_compensating;
+	if (this->aim_sta == catching && (this->gim_sta == vision_ctrl || this->gim_sta == vision_debug))
+	{
+		spd_lim_index = 0;
+	}
+	else
+	{
+		spd_lim_index = 1;
+	}
 	
+	yaw_target_f.max_spd = yaw_spd_lim[spd_lim_index];
+	pit_target_f.max_spd = pit_spd_lim[spd_lim_index];
+	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
 	local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
+	
+	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
+	
+	this->yaw_ff = this->yaw_ff_k[this->now_plan_num]*d_yaw;
+	
+	this->yaw_rate_ff = this->yaw_compensating;
 	this->pit_rate_ff = this->pitch_compensating;
 	
 	float w[3][3] = {
@@ -621,6 +634,7 @@ void UAV_Gimbal::state_change()
 		case vision_ctrl:
 			if (!(board_vision.vis_online && (board_rc.remoter.dbus_joy.SW1 == RC::Up || board_rc.remoter.Right_jump) && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
+				aim_sta = catching;
 				this->gim_sta = remoter_ctrl;
 			}
 			
@@ -628,6 +642,7 @@ void UAV_Gimbal::state_change()
 		case vision_debug:
 			if (!(board_vision.vis_online && board_rc.remoter.dbus_joy.SW1 == RC::Down && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
+				aim_sta = catching;
 				this->gim_sta = remoter_ctrl;
 			}
 			
@@ -780,6 +795,12 @@ void UAV_Gimbal::remoter_control()
 
 void UAV_Gimbal::vision_control()
 {
+	vis_max_err = atanf(ARMOR_SIZE / board_vision.vis_recv_dat.vision_recv_struct.distance) * 180/3.14;
+	vis_err_acceptable_if = (fabsf(vision_recv_ENU.y - local_ENU.y) < vis_max_err) && (fabsf(vision_recv_ENU.p - local_ENU.p) < vis_max_err);
+	
+	if (vis_err_acceptable_if)
+		aim_sta = following;
+	
 	if (board_vision.vis_recv_dat.vision_recv_struct.objID == 8)
 	{
 		base_hit_pit += board_rc.remoter.main_channels.ele*UAV_GIMBAL_BASE_HIT_REMOTER_SENS;

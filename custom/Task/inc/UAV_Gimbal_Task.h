@@ -30,13 +30,12 @@
 #define YAW_MOTOR_MID 130
 #define YAW_MOTOR_LIMIT_H YAW_MOTOR_MID + 60
 #define YAW_MOTOR_LIMIT_L YAW_MOTOR_MID - 130
+#define ARMOR_SIZE 10
 //#define PIT_MOTOR_LIMIT_H -40
 //#define PIT_MOTOR_LIMIT_L 0
 #define PIT_MOTOR_LIMIT_H 84
 #define PIT_MOTOR_LIMIT_L 17
 #define PIT_MOTOR_ANG_GAIN 1
-#define YAW_SPD_LIM 300
-#define PIT_SPD_LIM 300
 #define VIS_FOLLOW_ERR 0.5
 #define UAV_GIMBAL_USE_CLASSIC_PID 1
 #define COM_SEND_FREQ_DIV 10
@@ -55,7 +54,11 @@ extern uint32_t UAV_Gimbal_Task_Buff[UAV_GIMBAL_TASK_SIZE];
 
 
 
-
+typedef enum
+{
+	catching,
+	following
+}vis_aim_sta;
 
 
 typedef enum
@@ -209,41 +212,29 @@ public:
 	Quaternion gimbal_quat_enu;
 	vec3D gravity;
 
-    spdLimitedFilter yaw_target_f = spdLimitedFilter(YAW_SPD_LIM);
-    spdLimitedFilter pit_target_f = spdLimitedFilter(PIT_SPD_LIM);
+	
+	uint8_t spd_lim_index = 1;
+	vis_aim_sta aim_sta = catching;
+	float vis_max_err;
+	uint8_t vis_err_acceptable_if = 0;
+	float yaw_spd_lim[2] = {30, 300};
+	float pit_spd_lim[2] = {30, 300};
+    spdLimitedFilter yaw_target_f = spdLimitedFilter(yaw_spd_lim[1]);
+    spdLimitedFilter pit_target_f = spdLimitedFilter(pit_spd_lim[1]);
 
 	overRoundAng local_yaw_overround;
 	overRoundAng vis_yaw_overround;	
 
-    //DM_Motor pitch_m = DM_Motor(0x0b, 0x1b, CAN2);
+  
 	DM_Motor pitch_m = DM_Motor(0x0D, 0x1D, CAN2);
 	DJI_Motor yaw_m = DJI_Motor(CAN1, 0X205, DJI_GM6020);
-	//DJI_Motor roll_m = DJI_Motor(CAN1, 0X201, DJI_M2006);
+
 
     Advanced_PID pit_pid;
     Advanced_PID pit_rate_pid;
     Advanced_PID yaw_pid;
     Advanced_PID yaw_rate_pid;
-//	PidParam yaw_classic_base[2] = {
-//		{20,500,0.8,0.01,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-//		{5,500,1.75,0.2,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}
-//	};
-//	PidParam yaw_classic_base[2] = {
-//		{20,500,0.5,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-//		{5,200,0.2,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
-//	};
-//	PidParam yaw_rate_classic_base[2] = {
-//		{80,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1},
-//		{80,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020), 1}
-//	};
-//	PidParam pit_classic_base[2] = {
-//		{15,500,0.5,0.05,300},
-//        {10,500,0.8,0.1,300},
-//	};
-//	PidParam pit_rate_classic_base[2] = {
-//		{0.005,0,0,0.01,(float)4},
-//		{0.005,0,0,0.01,(float)4}
-//	};
+
 	PidParam yaw_classic_base[2] = {
 		{20,200,0,0.1,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
 		{10,200,0.5,0.05,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}//200.0.2
@@ -299,22 +290,7 @@ public:
 	music_note build_voice[3];
 	music_note unbuild_voice[3];
 	Lpf2p vis_filter;
-//    BasePidParam pit_base[GIMBAL_PID_PLAN_NUM] = {
-//        {35,150,0.01f,0.1f,300},
-//        {20,100,0.005f,0,300}
-//    };
-//    BasePidParam pit_rate_base[GIMBAL_PID_PLAN_NUM] = {
-//        {0.02,5,0,0.01,(float)4},
-//        {0.02,5,0,0.01,(float)4}
-//    };
-//    BasePidParam yaw_base[GIMBAL_PID_PLAN_NUM] = {
-//        {3.5f,0,0.001f,0.1f,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6},
-//        {3.1f,300,0.1f,0.1f,(float)DJI_Motor::getSpeedLimit(DJI_GM6020) * 6}
-//    };
-//    BasePidParam yaw_rate_base[GIMBAL_PID_PLAN_NUM] = {
-//        {300,2500,0,0.1f,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)},
-//        {300,0,0,0,(float)DJI_Motor::getCurrentLimit(DJI_GM6020)}
-//    };
+
     AdvancedDifferParam yaw_diff[GIMBAL_PID_PLAN_NUM] = {
         {0,0.5,1},
         {0,0.5,0.1},
