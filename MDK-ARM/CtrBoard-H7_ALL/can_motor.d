@@ -280,4 +280,4 @@ ctrboard-h7_all/can_motor.o: ..\TDT_Frame\Device\src\CAN_Motor.cpp \
   ..\TDT_Frame\Bsp\inc\sbus.h ..\TDT_Frame\Alg\inc\filter.h \
   ..\TDT_Frame\Alg\inc\PID_Controller.h \
   ..\TDT_Frame\Alg\inc\Controller.h ..\TDT_Frame\Alg\inc\my_math.h \
-  ..\TDT_Frame\Bsp\inc\frame_can.h
+  ..\TDT_Frame\Bsp\inc\frame_can.h ..\custom\Device\inc\AK_Motor.h

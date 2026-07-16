@@ -289,4 +289,7 @@ ctrboard-h7_all/testtask.o: ..\TDT_Frame\Task\src\testTask.cpp \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdarg.h \
   ..\TDT_Frame\Bsp\inc\sbus.h ..\TDT_Frame\Device\inc\CAN_Motor.h \
   ..\TDT_Frame\Bsp\inc\CAN_Msg.h ..\TDT_Frame\Alg\inc\Controller.h \
-  ..\TDT_Frame\Device\inc\OLED.h
+  ..\TDT_Frame\Device\inc\OLED.h ..\custom\Bsp\inc\Robolink_Port.h \
+  ..\TDT_Frame\Bsp\inc\RoboLink.h ..\TDT_Frame\Bsp\inc\SerialPort.h \
+  ..\TDT_Frame\Alg\inc\AdvancedPID_Controller.h \
+  ..\TDT_Frame\Alg\inc\PID_Controller.h

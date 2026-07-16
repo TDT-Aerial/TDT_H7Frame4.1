@@ -307,6 +307,7 @@ bool Pid::LoadCheck(int planIndex)
 	if (paramPtr[planIndex].resultMax == 0)
 	{
 		return false;
+		
 	}
 	else
 	{

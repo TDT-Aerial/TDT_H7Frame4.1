@@ -31,6 +31,7 @@ extern "C"
 
 /*C语言外设底层*/
 #include "FreeRTOS.h"
+#include "queue.h"
 #include "fatfs.h"
 #include "cmsis_os.h"
 #include "ws2812.h"
@@ -94,7 +95,7 @@ extern "C"
 #define UAV_GIMBAL_TASK_SIZE 1024
 
 #define BOARD_FS_CLEAN 0
-#define REMOTER_USED 0x01
+#define REMOTER_USED 0x00
 //REMOTER SETTINGS
 //CHANNEL SETTIONS FOR SBUS REMOTERS
 #define UAV_SBUS_THR_CH 3-1
@@ -126,7 +127,7 @@ extern "C"
 #define SBUS_MID_UP_THREHOLD 1400
 #define SBUS_JOY
 #define SBUS_WHEEL_CH 
-#define SBUS_DEATH_ZOOM 5
+#define SBUS_DEATH_ZOOM 15
 #define SBUS_OUTTIME_THREHOLD 100000//us
 //SWITCH FOR MOUDLES
 #define UAV_ERR_HANDLER 0
@@ -135,8 +136,8 @@ extern "C"
 #define MICO_FLOW_IF 0
 #define OLED_TASK_IF 0
 #define DART_TASK_IF 0
-#define GUN_TASK_IF 1
-#define GIMBAL_TASK_IF 1
+#define GUN_TASK_IF 0
+#define GIMBAL_TASK_IF 0
 //CAN MOTORS
 #define MOTOR_OFFLINE_THRESHOLD 10000//us
 #define MOTOR_ONFORCE_PERIOD 100
@@ -172,6 +173,7 @@ private:
 public:
 	Cycle(){};
 	uint64_t get_Cycle();
+	float get_Cycle_S(){return (float)get_Cycle()/1e6f;}
 	
 };
 

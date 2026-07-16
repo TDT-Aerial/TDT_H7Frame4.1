@@ -148,6 +148,9 @@ public:
 	spdLimitedFilter(float max_spd_) : max_spd(max_spd_){}
 	float calc(float v)
 	{
+		if (max_spd < 0)
+			return v;
+		
 		d_t_s = sysTimer_getTimeS() - last_t_s;
 		last_t_s = sysTimer_getTimeS();
 		max_d_value = fabs(max_spd * d_t_s);

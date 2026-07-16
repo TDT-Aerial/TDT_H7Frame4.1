@@ -13,6 +13,8 @@
 #include "sbus.h"
 #include "CAN_Motor.h"
 #include "OLED.h"
+#include "frame_can.h"
+
 
 board H7_ctrBoard = board();	//实例化主控对象
 FloatLable run_time = FloatLable({30,0}, "T:",&H7_ctrBoard.sysTickTime,6,1);
@@ -82,6 +84,7 @@ void board::init()
 	osMessageQDef_t board_err_quene_t = {16,sizeof(uint8_t),NULL,NULL};
 	H7_ctrBoard.board_err_quene = osMessageCreate(&board_err_quene_t, NULL);
 #endif
+	can_tx_init();
 	basePage.addGraphics(&run_time);
 	basePage.addGraphics(&onForceFlag);
 	BSP_Buzzer_Init();				//蜂鸣器初始化

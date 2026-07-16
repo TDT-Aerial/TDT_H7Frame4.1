@@ -8,6 +8,30 @@ uint64_t can1_send_num = 0;
 float can2_send_tim = 0;
 float can2_send_freq;
 uint64_t can2_send_num = 0;
+
+void FDCAN_BusOff_Recovery(FDCAN_HandleTypeDef *hfdcan)
+{
+    // 1. Í£Ö¹ FDCAN
+    //HAL_FDCAN_DeleteFilter(hfdcan, 0);
+    HAL_FDCAN_Stop(hfdcan);
+
+    // 2. Èí¼þ¸´Î» FDCAN ºËÐÄ
+    hfdcan->Instance->CCCR |= FDCAN_CCCR_CCE;  // ÅäÖÃÊ¹ÄÜ
+    hfdcan->Instance->CCCR |= FDCAN_CCCR_INIT; // ½øÈë³õÊ¼»¯
+
+    // 3. Çå³ý BUSOFF ±êÖ¾ & ¸´Î»´íÎó¼ÆÊýÆ÷
+    __HAL_FDCAN_CLEAR_FLAG(hfdcan, FDCAN_FLAG_BUS_OFF);
+    hfdcan->Instance->ECR = 0x00000000; // ÇåÁã TEC/REC
+
+    // 4. ÍË³ö³õÊ¼»¯
+    hfdcan->Instance->CCCR &= ~FDCAN_CCCR_INIT;
+    hfdcan->Instance->CCCR &= ~FDCAN_CCCR_CCE;
+
+    // 5. ÖØÐÂÆô¶¯
+    HAL_FDCAN_Start(hfdcan);
+}
+
+
 /**
 ************************************************************************
 * @brief:      	can_bsp_init(void)
@@ -25,6 +49,10 @@ void can_bsp_init(void)
 	HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
 	HAL_FDCAN_ActivateNotification(&hfdcan2, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
 	HAL_FDCAN_ActivateNotification(&hfdcan3, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
+	// ÄãµÄ FDCAN ³õÊ¼»¯Íê³Éºó£¬¼ÓÕâÒ»¾ä£º
+	HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_TX_FIFO_EMPTY, FDCAN_TX_BUFFER0);
+	HAL_FDCAN_ActivateNotification(&hfdcan2, FDCAN_IT_TX_FIFO_EMPTY, FDCAN_TX_BUFFER0);
+	HAL_FDCAN_ActivateNotification(&hfdcan3, FDCAN_IT_TX_FIFO_EMPTY, FDCAN_TX_BUFFER0);
 }
 /**
 ************************************************************************
@@ -73,6 +101,61 @@ void can_filter_init(void)
 //	HAL_FDCAN_ConfigFifoWatermark(&hfdcan1, FDCAN_CFG_RX_FIFO0, 1);
 	//taskEXIT_CRITICAL();
 }
+
+
+
+
+uint8_t fdcanx_send_ext_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint32_t ext_id, uint8_t *data, uint32_t len)
+{
+	if(__HAL_FDCAN_GET_FLAG(hfdcan, FDCAN_FLAG_BUS_OFF))
+	{
+		FDCAN_BusOff_Recovery(hfdcan);
+	}		
+	FDCAN_TxHeaderTypeDef TxHeader;
+	
+	
+  TxHeader.Identifier = ((uint32_t)(id & 0x7FF) << 18)|(ext_id & 0x3FFFF);
+  TxHeader.IdType = FDCAN_EXTENDED_ID;																// Òª×¼ID 
+  TxHeader.TxFrameType = FDCAN_DATA_FRAME;														// Ë½ßÖ¡ 
+  TxHeader.DataLength = len << 16;																		// ×¢ÌË½ßÓ¤×ˆ 
+  TxHeader.ErrorStateIndicator = FDCAN_ESI_ACTIVE;										// Ê¨×ƒÕ­Ï³×´Ì¬Ö¸Ê¾ 								
+  TxHeader.BitRateSwitch = FDCAN_BRS_OFF;															// Ò»ßªÇ´à ‰Ò¤Ò¨Í˜ÃŠ 
+  TxHeader.FDFormat = FDCAN_CLASSIC_CAN;															// Ç•Í¨CANÙ±Ê½ 
+  TxHeader.TxEventFifoControl = FDCAN_NO_TX_EVENTS;										// ÔƒÔš×¢ÌË‚Ý¾FIFOà ˜×†, Ò»Õ¦Ô¢ 
+  TxHeader.MessageMarker = 0x00; 			// ÔƒÔšØ´×†Õ½TX EVENT FIFOÖ„Ð»Ï¢Maker4Ê¶Ò°Ð»Ï¢×´Ì¬Ã¬×¶Î§0Õ½0xFF                
+    
+	
+	if (hfdcan == &hfdcan1)
+	{
+		can1_send_freq = 1/(sysTimer_getHalTimeS() - can1_send_tim);
+		can1_send_tim = sysTimer_getHalTimeS();
+	}
+	else
+	{
+		can2_send_freq = 1/(sysTimer_getHalTimeS() - can2_send_tim);
+		can2_send_tim = sysTimer_getHalTimeS();
+	}
+	
+	if (hfdcan == &hfdcan1)
+	{
+		can1_send_num++;
+	}
+	else
+	{
+	  can2_send_num++;
+	}
+	
+  if(HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &TxHeader, data)!=HAL_OK) 
+  {
+	  
+	  
+	  delay_us(70);
+		return 1;//×¢Ì
+  }
+  delay_us(70);
+	return 0;	
+}
+
 /**
 ************************************************************************
 * @brief:      	fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data, uint32_t len)
@@ -86,7 +169,11 @@ void can_filter_init(void)
 **/
 
 uint8_t fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data, uint32_t len)
-{	
+{
+	if(__HAL_FDCAN_GET_FLAG(hfdcan, FDCAN_FLAG_BUS_OFF))
+	{
+		FDCAN_BusOff_Recovery(hfdcan);
+	}	
 	FDCAN_TxHeaderTypeDef TxHeader;
 	
   TxHeader.Identifier = id;
@@ -101,24 +188,24 @@ uint8_t fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data
     
 	
 	if (hfdcan == &hfdcan1)
-	  {
+	{
 		can1_send_freq = 1/(sysTimer_getHalTimeS() - can1_send_tim);
 		can1_send_tim = sysTimer_getHalTimeS();
-	  }
-	  else
-	  {
+	}
+	else
+	{
 		can2_send_freq = 1/(sysTimer_getHalTimeS() - can2_send_tim);
 		can2_send_tim = sysTimer_getHalTimeS();
-	  }
+	}
 	
 	if (hfdcan == &hfdcan1)
-	  {
+	{
 		can1_send_num++;
-	  }
-	  else
-	  {
-		  can2_send_num++;
-	  }
+	}
+	else
+	{
+	  can2_send_num++;
+	}
 	
   if(HAL_FDCAN_AddMessageToTxFifoQ(hfdcan, &TxHeader, data)!=HAL_OK) 
   {
@@ -130,6 +217,9 @@ uint8_t fdcanx_send_data(FDCAN_HandleTypeDef *hfdcan, uint16_t id, uint8_t *data
   delay_us(110);
 	return 0;	
 }
+
+
+
 ///**
 //************************************************************************
 //* @brief:      	fdcanx_receive(FDCAN_HandleTypeDef *hfdcan, uint8_t *buf)

@@ -21,15 +21,73 @@ Target DLL:      Segger\JL2CM3.dll V2.99.38.0
 Dialog DLL:      TCM.DLL V1.46.0.0
  
 <h2>Project:</h2>
+<<<<<<< Updated upstream
 D:\UAV-2025\000RMUC\newAhrs\TDT_H7Frame4.1\MDK-ARM\TDT_H7Frame.uvprojx
 Project File Date:  06/25/2025
+=======
+D:\AGV\TDT_H7Frame4.3.1\MDK-ARM\TDT_H7Frame.uvprojx
+Project File Date:  05/16/2026
+>>>>>>> Stashed changes
 
 <h2>Output:</h2>
 *** Using Compiler 'V6.14', folder: 'C:\Keil_v5\ARM\ARMCLANG\Bin'
 *** Warning: You are compiling one or more files of source type C++ and have selected 'use MicroLIB'. MicroLIB does not support C++!
   
 Build target 'TDT_H7Frame'
+<<<<<<< Updated upstream
 "CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 0 Warning(s).
+=======
+../TDT_Frame/Task/src/testTask.cpp(1): warning: In file included from...
+../TDT_Frame/Task/inc\testTask.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(40): warning: In file included from...
+../Bsp/inc\BMI088driver.h(49): warning: 'packed' attribute ignored [-Wignored-attributes]
+typedef __packed struct BMI088_RAW_DATA
+        ^
+../Drivers/STM32H7xx_HAL_Driver/Inc/stm32h7xx_hal_def.h(115): note: expanded from macro '__packed'
+    #define __packed  __attribute__((packed))
+                                     ^
+../TDT_Frame/Task/src/testTask.cpp(1): warning: In file included from...
+../TDT_Frame/Task/inc\testTask.h(4): warning: In file included from...
+../TDT_Frame/Board/inc\board.h(51): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink\mavlink.h(24): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/common/common.h(29): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/common/../protocol.h(89): warning: In file included from...
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(85): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(87): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(126): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate_buffer(&msg->checksum, _MAV_PAYLOAD(msg), msg->len);
+                               ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(128): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(crc_extra, &msg->checksum);
+                                   ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(240): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_init(&msg->checksum);
+                  ^~~~~~~~~~~~~
+../Middlewares/Third_Party/mavlink/mavlink/mavlink_helpers.h(245): warning: taking address of packed member 'checksum' of class or structure '__mavlink_message' may result in an unaligned pointer value [-Waddress-of-packed-member]
+        crc_accumulate(c, &msg->checksum);
+                           ^~~~~~~~~~~~~
+../TDT_Frame/Task/src/testTask.cpp(2): warning: In file included from...
+../TDT_Frame/Alg/inc\MFAC.h(29): warning: 'reset' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+    void reset();
+         ^
+../TDT_Frame/Alg/inc/Controller.h(16): note: overridden virtual function is here
+        virtual void reset(){}
+                     ^
+../TDT_Frame/Task/src/testTask.cpp(3): warning: In file included from...
+../TDT_Frame/Task/inc\Board_IMU_Task.h(101): warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+        file offset_file = file("0:imu");
+                                ^
+9 warnings generated.
+compiling testTask.cpp...
+linking...
+Program Size: Code=103780 RO-data=5100 RW-data=364 ZI-data=134164  
+FromELF: creating hex file...
+"CtrBoard-H7_ALL\CtrBoard-H7_ALL.axf" - 0 Error(s), 9 Warning(s).
+>>>>>>> Stashed changes
 
 <h2>Software Packages used:</h2>
 
@@ -53,7 +111,7 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE:5.4.0
       Include file:  CMSIS\Core\Include\tz_context.h
-Build Time Elapsed:  00:00:04
+Build Time Elapsed:  00:00:06
 </pre>
 </body>
 </html>

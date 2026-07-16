@@ -22,7 +22,7 @@ private:
 	
 
 
-    // 哈希函数
+   
     size_t hash(const KeyType& key) const 
 	{
         return std::hash<KeyType>{}(key) % TableSize;
@@ -34,12 +34,11 @@ public:
     HashTable() : item_count(0) 
 	{
         for (size_t i = 0; i < TableSize; ++i) {
-            //table[i] = {0,0};  // 初始化每个元素为空
+            
 			table[i].has_value = false;
         }
     }
 
-    // 插入键值对
     bool insert(const KeyType& key, const ValueType& value) 
 	{
         size_t index = hash(key);
@@ -47,7 +46,7 @@ public:
         for (size_t i = 0; i < TableSize; ++i) {
             size_t probe_index = (index + i) % TableSize;
 
-            // 如果找到空位或删除标记位置，插入新数据
+            
             if (!table[probe_index].has_value || table[probe_index].deleted) {
                 //table[probe_index] = {key, value, false, true};
 				table[probe_index].key = key;
@@ -57,15 +56,15 @@ public:
                 ++item_count;
                 return true;
             } else if (table[probe_index].key == key && !table[probe_index].deleted) {
-                // 更新已有的键值
+                
                 table[probe_index].value = value;
                 return true;
             }
         }
-        return false;  // 表已满
+        return false;  
     }
 
-    // 查找键对应的值
+   
     ValueType find(const KeyType& key) const
 	{
         size_t index = hash(key);
@@ -80,7 +79,7 @@ public:
         return NULL;
     }
 
-    // 删除键
+    
     bool remove(const KeyType& key) 
 	{
         size_t index = hash(key);
@@ -89,7 +88,7 @@ public:
             size_t probe_index = (index + i) % TableSize;
 
             if (!table[probe_index].has_value) {
-                return false;  // 键不存在
+                return false;  
             } else if (table[probe_index].key == key && !table[probe_index].deleted) {
                 table[probe_index].deleted = true;
 				table[probe_index].has_value = false;

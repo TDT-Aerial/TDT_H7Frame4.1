@@ -10,14 +10,40 @@
 
 #define PWM_CALI_TIM1 5
 #define PWM_CALI_TIM2 9
-#define PWM_CALI_TIM3 10
+#define PWM_CALI_TIM3 14
 
 
 #define PWM_INIT_TIM1 1
 #define PWM_INIT_TIM2 2
 
-#define PWM_MOTOR_CALI 0
+#define PWM_MOTOR_CALI 1
 
+
+typedef enum
+{
+	in_pull_up,
+	in_pull_dn,
+	in_float
+}in_mod;
+class In_Item
+{
+public:
+	static In_Item* in_list[4];
+	static uint8_t in_num;
+	uint8_t val;
+	uint8_t ch;
+	in_mod mod;
+	In_Item(uint8_t ch_, in_mod mod_)
+	{
+		ch = ch_;
+		mod_ = mod;
+		in_list[in_num] = this;
+		in_num++;
+	}
+	static void init();
+	uint8_t value();
+	
+};
 
 class PWM_Item
 {

@@ -3,87 +3,62 @@
 #include "Board_IMU_Task.h"
 #include "OLED.h"
 #include "CAN_Motor.h"
+#include "Robolink_Port.h"
+#include "AdvancedPID_Controller.h"
 
-
+DM_Motor test_dm = DM_Motor(0x03,0x02,CAN1);
+YPF_Motor test_mo = YPF_Motor(CAN1, 0X100);
+uint8_t can_noise[8] = {0xA5,0xA5,0xA5,0xA5,0xA5,0xA5,0xA5,0xA5};
 uint32_t test_task_buf[TEST_TASK_SIZE];
-uint8_t test_err = 0;
-float angle_test = 0;
-uint8_t test_u_buf[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-uint8_t test_tu_buf[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
-
-//MFAC test_mfac = MFAC(0.05F,0.01F,(float*)&test_motor.canInfo.speed);
-
-float u[2];
-	float y[2];
-	float du;
-	float dy;
-
-float reference = 1.0f;                    // �������
-//Circle my_circle = Circle({64,32},0,0,360,0.1);
-
-//H7_ctrBoard.
+Advanced_PID wheel_inner_pid = Advanced_PID(&test_mo.fb_speed);
+BasePidParam wheel_inner_pid_param = {0.4,0,0,0,(float)5};
+Advanced_PID wheel_outer_pid = Advanced_PID(&test_mo.total_angle);
+BasePidParam wheel_outer_pid_param = {0.5,25,0.005,0.1f,(float)20};
+float target = 10;
+uint8_t low_flag;
 void test_task_callback(void const* argument)
 {
-//	PidParam test_pid;
-//	test_pid.kp = 15;
-//	test_pid.ki = 10000;
-//	test_pid.kd = 0.02;
-//	test_pid.integralErrorMax = 0.01;
-//	test_pid.resultMax = Motor::getMotorCurrentLimit(M2006);
-//	
-//	PidParam test_pid2;
-//	test_pid2.kp = 2;
-//	test_pid2.ki = 0;
-//	test_pid2.kd = 0;
-//	test_pid2.integralErrorMax = 0.1f;
-//	test_pid2.resultMax = Motor::getMotorSpeedLimit(M2006);
-//	
-//	test_motor.pidInner.paramPtr = &test_pid;
-//	test_motor.pidOuter.paramPtr = &test_pid2;
-//	//test_motor.pidOuter.fbValuePtr[0] = &board_imu.altitude_data.imuAngle[2];
-//	test_motor.pidOuter.fbValuePtr[0] = &test_motor.canInfo.totalAngle_f;
-	
-	//usart_port_init(921600, &huart1, test_u_buf, 16);
-	
-	
+	wheel_inner_pid.setBasePidArray(&wheel_inner_pid_param,1);
+	wheel_inner_pid.setParamIndex(0,0,0,0);
+	test_mo.speedController = &wheel_inner_pid;
+	wheel_outer_pid.setBasePidArray(&wheel_outer_pid_param,1);
+	wheel_outer_pid.setParamIndex(0,0,0,0);
+	test_mo.angleController = &wheel_outer_pid;
 	for (;;)
 	{
-		//USB_printf("UAV!%0.2f\n", sysTimer_getTimeS());
-		static float scnt = 0.0f;
-
-//		scnt += 0.01f;
-
-//		if(scnt >= 360.0f)
-//			scnt = 0.0f;
-
-//		float v1 = scnt;
-//		float v2 = sin((double)scnt / 180 * 3.14159) * 180 + 180;
-//		float v3 = sin((double)(scnt + 120) / 180 * 3.14159) * 180 + 180;
-//		float v4 = sin((double)(scnt + 240) / 180 * 3.14159) * 180 + 180;
-
-//		// Call the function to store the data in the buffer
-//		vofa_send_data(0, board_imu.altitude_data.imuAngle[0]);
-//		vofa_send_data(1, board_imu.altitude_data.imuAngle[1]);
-//		vofa_send_data(2, board_imu.altitude_data.imuAngle[2]);
-//		//vofa_send_data(3, v4);
-
-//		// Call the function to send the frame tail
-//		vofa_sendframetail();
-		
-// 		uint64_t showTimeS = sysTimer_getTimeUs();
-// //		OLED_ShowNum(0,0,sysTimer_getTimeUs(),16);
-// //		OLED_ShowNum(16,0,sysTimer_getTimeUs(),16);
-// //		OLED_ShowNum(32,0,sysTimer_getTimeUs(),16);
-// //		OLED_ShowNum(48,0,show_time,16);
-// 		OLED_WriteCircle({64,32},show_time%64,0,360,0.1);
-		//my_circle.r = show_time%64;
-		//test_f.o.y = show_time%56;
-		//OLED_Clear();
-		
-		//show_time = sysTimer_getTimeUs() - showTimeS;
-		//OLED_ShowNum(1,1,0,2);
-		
-		osDelay(50);
+		//test_mo.setCurrent(0.03);
+//		if (low_flag == 0)
+//		{
+//			target+=0.01f;
+//			if (target > 250)
+//			{
+//				target = 250;
+//				low_flag = 1;
+//			}
+//		}
+//		else
+//		{
+//			target-=0.1f;
+//			if (target < 10)
+//			{
+//				target = 10;
+//				//low_flag = 1;
+//			}
+//		}
+//		can_send(&hfdcan1, 0x102, can_noise, 8);
+//		can_send(&hfdcan1, 0x102, can_noise, 8);
+//		can_send(&hfdcan1, 0x102, can_noise, 8);
+//		can_send(&hfdcan1, 0x102, can_noise, 8);
+//		can_send(&hfdcan1, 0x102, can_noise, 8);
+		//target = 3.14;
+		//target = 180*sin(sysTimer_getTimeS()*3.14*2);
+		//test_mo.setCurrent(target);
+		//test_mo.setSpeed(target);
+		test_mo.setPosition(target);
+		target+=1.0f;
+		//test_mo.setCurrent(0.5);
+		//test_mo.setCurrent(target);
+		osDelay(1);
 	}
 }
 
@@ -93,4 +68,4 @@ void testTask::init()
 	//usart_port_init(921600, &huart1, test_u_buf, 16);
 }
 
-//testTask my_testTask = testTask();
+testTask my_testTask = testTask();

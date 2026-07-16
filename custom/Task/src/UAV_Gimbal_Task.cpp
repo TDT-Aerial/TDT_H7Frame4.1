@@ -2,13 +2,15 @@
 #include "frame_can.h"
 #include "GunTask.h"
 #include "math.h"
+
 #ifdef GIMBAL_TASK_IF
 UAV_Gimbal gimbal;
 #endif
 uint32_t UAV_Gimbal_Task_Buff[UAV_GIMBAL_TASK_SIZE];
-extern gun uav_gun;
+//extern gun uav_gun;
 //CAN_RxMsg* msg_ptr[10];
-
+DJI_Motor test_mo = DJI_Motor(CAN1, 0X203, DJI_M2006);
+float test_cur = 0;
 void UAV_Gimbal_Task_Entry(void const* argumrnt)
 {
 //	for (uint8_t i = 0; i < 10; i++)
@@ -25,19 +27,18 @@ void UAV_Gimbal_Task_Entry(void const* argumrnt)
 	LIMIT_MIN_MAX(gimbal.gim_file_str.gim_str.yaw_offset, -UAV_YAW_MAX_OFFSET, UAV_YAW_MAX_OFFSET);  
 //	board_vision.vis_send_dat.vision_send_struct.yaw_offset = gimbal.gim_file_str.gim_str.yaw_offset;
 //	board_vision.vis_send_dat.vision_send_struct.pitch_offset = gimbal.gim_file_str.gim_str.pitch_offset;
-	//while (!gimbal.all_motor_online())
+	while (!gimbal.all_motor_online())
 	{	
 		
 		osDelay(1);
 	}
-	for (uint8_t i = 0; i < 10; i++)
-	{
-		osDelay(2);
-	}
+	osDelay(3000);
+	
     while (1)
     {
 #ifdef GIMBAL_TASK_IF
         gimbal.update();
+		//test_mo.setCurrent(test_cur);
 #endif
         osDelay(2);
     }
@@ -52,6 +53,7 @@ pit_pid(Advanced_PID(&local_ENU.p)),
 pit_rate_pid(Advanced_PID(&local_rate_ENU.p)) 
 {
 	//buff = new DJI_Motor(CAN1, 0X201, DJI_GM6020);
+	
     yaw_pid.setBasePidArray(yaw_base, GIMBAL_PID_PLAN_NUM);
     yaw_pid.setAdDifferArray(yaw_diff, GIMBAL_PID_PLAN_NUM);
     yaw_pid.setFfValueArray(&this->yaw_ff, 1);
@@ -73,33 +75,48 @@ pit_rate_pid(Advanced_PID(&local_rate_ENU.p))
 	
    
 	
-
+	yaw_classic_base[GIMBAL_OUTPOST_FOLLOW_PID].integralMethod = 1;
+	yaw_classic_base[GIMBAL_OUTPOST_FOLLOW_PID].integralThreshold = 1.5;
+//	yaw_classic_base[2].differentialMethod = 1;
 	yaw_rate_pid.reversed_output = 1;
 	yaw_classic_base[1].differentialMethod = 1;
-	yaw_classic_pid.setPlanNum(2);
+	yaw_classic_base[2].differentialMethod = 1;
+	yaw_classic_base[3].differentialMethod = 1;
+	yaw_classic_pid.setPlanNum(GIMBAL_PID_PLAN_NUM);
 	yaw_classic_pid.paramPtr = yaw_classic_base;
-	yaw_classic_pid.fbValuePtr[0] = &local_ENU.y;
-	yaw_classic_pid.fbValuePtr[1] = &local_ENU.y;
+	for (uint8_t i = 0; i < GIMBAL_PID_PLAN_NUM; i++)
+	{
+		yaw_classic_pid.fbValuePtr[i] = &local_ENU.y;
+	}
 	yaw_classic_pid.FfValuePtr = &yaw_ff;
 
 
-	yaw_rate_classic_pid.setPlanNum(2);
+	yaw_rate_classic_pid.setPlanNum(GIMBAL_PID_PLAN_NUM);
 	yaw_rate_classic_pid.paramPtr = yaw_rate_classic_base;
-	yaw_rate_classic_pid.fbValuePtr[0] = &local_rate_ENU.y;
-	yaw_rate_classic_pid.fbValuePtr[1] = &local_rate_ENU.y;
+	for (uint8_t i = 0; i < GIMBAL_PID_PLAN_NUM; i++)
+	{
+		yaw_rate_classic_pid.fbValuePtr[i] = &local_rate_ENU.y;
+	}
 	yaw_rate_classic_pid.FfValuePtr = &yaw_rate_ff;
+	
+	
 	pit_classic_base[1].differentialMethod = 1;
-	pit_classic_pid.setPlanNum(2);
+	pit_classic_base[2].differentialMethod = 1;
+	pit_classic_pid.setPlanNum(GIMBAL_PID_PLAN_NUM);
 	pit_classic_pid.paramPtr = pit_classic_base;
-	pit_classic_pid.fbValuePtr[0] = &local_ENU.p;
-	pit_classic_pid.fbValuePtr[1] = &local_ENU.p;
+	for (uint8_t i = 0; i < GIMBAL_PID_PLAN_NUM; i++)
+	{
+		pit_classic_pid.fbValuePtr[i] = &local_ENU.p;
+	}
 	
 	pit_classic_pid.FfValuePtr = &pit_ff;
 
-	pit_rate_classic_pid.setPlanNum(2);
+	pit_rate_classic_pid.setPlanNum(GIMBAL_PID_PLAN_NUM);
 	pit_rate_classic_pid.paramPtr = pit_rate_classic_base;
-	pit_rate_classic_pid.fbValuePtr[0] = &local_rate_ENU.p;
-	pit_rate_classic_pid.fbValuePtr[1] = &local_rate_ENU.p;
+	for (uint8_t i = 0; i < GIMBAL_PID_PLAN_NUM; i++)
+	{
+		pit_rate_classic_pid.fbValuePtr[i] = &local_rate_ENU.p;
+	}
 	pit_rate_classic_pid.FfValuePtr = &pit_rate_ff;
 
 #if UAV_GIMBAL_USE_CLASSIC_PID
@@ -116,7 +133,8 @@ pit_rate_pid(Advanced_PID(&local_rate_ENU.p))
     yaw_m.setSpeedController(&yaw_rate_pid);
 #endif
 
-	vis_filter.SetCutoffFreq(500, 5);
+	base_yaw_vis_filter.SetCutoffFreq(500, 5);
+	base_pit_vis_filter.SetCutoffFreq(500, 5);
 	uint8_t i = 0;
 	lock_voice[i] =  {CROTCHET_LENGTH, 5, 0};
 	i++;
@@ -187,6 +205,11 @@ uint8_t UAV_Gimbal::all_motor_online()
 float yaw_calc_err;
 void UAV_Gimbal::observer()
 {
+	static uint8_t local_g_sample_flag = 1;
+	static uint8_t local_g_sample_num = 0;
+	static float* local_g_array;
+	
+	
 	this->last_run_time = sysTimer_getTimeS();
 	//Coordinate System Transformation
 //    imu_WSU.x = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET] * PI/180;
@@ -210,7 +233,7 @@ void UAV_Gimbal::observer()
 	
 	this->gimbal_quat_enu = Euler2Quat(ENU_euler);
 	Quaternion ori_vec = Quaternion(0,0,1,0);
-	float g = board_imu.attitude_data.acc_m;
+	float g = local_g_sample_flag?board_imu.attitude_data.acc_m:this->local_g_mod;
 	Quaternion ori_g = Quaternion(0,0,0, -1);
 	this->gun_point_vec = (this->gimbal_quat_enu)*ori_vec*(~this->gimbal_quat_enu);
 	this->gravity_vec = (~this->gimbal_quat_enu)*ori_g*(this->gimbal_quat_enu);
@@ -250,6 +273,45 @@ void UAV_Gimbal::observer()
 	this->vision_recv_ENU.r = 0;
 
 	
+	if (local_g_sample_flag)
+	{
+		if (local_g_sample_num == 0)
+		{
+			//local_g_array = (float*)pvPortMalloc(100*sizeof(float));
+		}
+		local_g_array[local_g_sample_num] = g;
+		local_g_sample_num ++;	
+		if (local_g_sample_num == 100)
+		{
+			
+			if (fast_variance(local_g_array, local_g_sample_num) < 0.1f)
+			{
+				local_g_sample_flag = 0;
+				this->local_g_mod = fast_ave(local_g_array, local_g_sample_num);
+				vPortFree(local_g_array);
+			}
+			local_g_sample_num = 0;
+		}
+	}
+	else
+	{
+		
+		//this->b_acc = {0,-board_imu.attitude_data.acc[IMU_X_ADDRESS_OFFSET],-board_imu.attitude_data.acc[IMU_Y_ADDRESS_OFFSET],board_imu.attitude_data.acc[IMU_Z_ADDRESS_OFFSET]};
+		this->b_acc = {0,-board_imu.ahrs.accelerometer.axis.x,-board_imu.ahrs.accelerometer.axis.y,board_imu.ahrs.accelerometer.axis.z};
+		this->w_acc_dir = (this->gimbal_quat_enu)*b_acc*(~this->gimbal_quat_enu);
+		this->w_acc.x = this->w_acc_dir.getX()*board_imu.attitude_data.acc_m;
+		this->w_acc.y = this->w_acc_dir.getY()*board_imu.attitude_data.acc_m;
+		this->w_acc.z = this->w_acc_dir.getZ()*board_imu.attitude_data.acc_m - this->local_g_mod;
+		this->w_spd.x += this->w_acc.x*2*board_imu.half_T;
+		this->w_spd.y += this->w_acc.y*2*board_imu.half_T;
+		this->w_spd.z += this->w_acc.z*2*board_imu.half_T;
+		this->w_pos.x += this->w_spd.x*2*board_imu.half_T;
+		this->w_pos.y += this->w_spd.y*2*board_imu.half_T;
+		this->w_pos.z += this->w_spd.z*2*board_imu.half_T;
+		//USB_printf("%.1f,%.1f,%.1f\n",this->w_pos.x,this->w_pos.y,this->w_pos.z);
+	}
+	
+	
 	this->local_rate_ENU.p = -board_imu.attitude_data.gyro[IMU_X_ADDRESS_OFFSET]* 180/PI;
 	this->local_rate_ENU.r = -board_imu.attitude_data.gyro[IMU_Y_ADDRESS_OFFSET]* 180/PI;
 	this->local_rate_ENU.y = board_imu.attitude_data.gyro[IMU_Z_ADDRESS_OFFSET]* 180/PI;
@@ -268,7 +330,7 @@ void UAV_Gimbal::observer()
 //	
 //	if (judg_data_1.judg_dat1.JudgeAbout1.cas_sta == 0)
 //	{
-		CAS_Sta = uav_gun.fm_motor.onlineFlag;
+		//CAS_Sta = uav_gun.fm_motor.onlineFlag;
 //	}
 //	else
 //	{
@@ -314,6 +376,7 @@ void UAV_Gimbal::roll_ctrl()
 
 void UAV_Gimbal::gimbal_ctrl()
 {
+<<<<<<< Updated upstream
 	/*
 	remoter_ctrl,
 	vision_ctrl,
@@ -326,6 +389,10 @@ void UAV_Gimbal::gimbal_ctrl()
 //		local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
 //	}
 	if (gim_sta == vision_ctrl || gim_sta == vision_debug)
+=======
+	
+	if (board_vision.vis_recv_dat.vision_recv_struct.objID == 6 && (this->gim_sta == vision_ctrl || this->gim_sta == vision_debug))
+>>>>>>> Stashed changes
 	{
 		if (vis_catch_sta == catching)
 		{
@@ -350,6 +417,14 @@ void UAV_Gimbal::gimbal_ctrl()
 		yaw_target_f.calc(local_target_ENU.y);
 	}
 	
+<<<<<<< Updated upstream
+=======
+	yaw_target_f.max_spd = yaw_spd_lim[spd_lim_index];
+	//pit_target_f.max_spd = pit_spd_lim[spd_lim_index];
+	local_target_ENU.y = yaw_target_f.calc(local_target_ENU.y);
+	//local_target_ENU.p = pit_target_f.calc(local_target_ENU.p);
+	
+>>>>>>> Stashed changes
 	float d_yaw = this->yaw_differ.calc(this->local_target_ENU.y);
 	float d_pit = this->pitch_differ.calc(this->local_target_ENU.p);
 	
@@ -446,7 +521,21 @@ void UAV_Gimbal::PID_Select()
 			break;
 		case vision_ctrl:
 		case vision_debug:
-			now_plan_num = GIMBAL_VIS_PID;
+			if (board_vision.vis_recv_dat.vision_recv_struct.objID == 6)
+			{
+//				if (this->outpost_hit_state >= 1)
+//				{
+					now_plan_num = GIMBAL_OUTPOST_FOLLOW_PID;
+//				}
+//				else
+//				{
+//					now_plan_num = GIMBAL_OUTPOST_CATCH_PID;
+//				}
+			}
+			else
+			{
+				now_plan_num = GIMBAL_VIS_PID;
+			}
 
 			break;
 		case cruise:
@@ -460,6 +549,7 @@ void UAV_Gimbal::PID_Select()
 			break;
 	}
 #if UAV_GIMBAL_USE_CLASSIC_PID
+//	if (board_vision.vis_send_dat.vision_send_struct.buildingShootMode && )
 	this->yaw_classic_pid.setPlanIndex(now_plan_num);
 	this->yaw_rate_classic_pid.setPlanIndex(now_plan_num);
 	this->pit_classic_pid.setPlanIndex(now_plan_num);
@@ -533,7 +623,7 @@ void UAV_Gimbal::keyboardMouse_ctrl()
 	if (board_rc.remoter.dbus_key.F == 1)
 	{
 		display5.UI_Flash = 1;
-		if (board_rc.remoter.dbus_key.SHIFT)
+		if (board_rc.remoter.dbus_key.CTRL)
 			H7_ctrBoard.force_reboot = 1;
 	}
 	else
@@ -605,29 +695,29 @@ void UAV_Gimbal::state_change()
 	//board_vision.vis_send_dat.vision_send_struct.spinCommand = 1;
 	uint8_t A_Tick = 0;
 	static uint8_t last_A = 0;
-	if (last_A == 0 && board_rc.remoter.dbus_key.A == 1)
+	if (last_A == 0 && board_rc.remoter.dbus_key.Q == 1)
 	{
 		A_Tick = 1;
 	}
-	last_A = board_rc.remoter.dbus_key.A;
+	last_A = board_rc.remoter.dbus_key.Q;
 
+	
 	
 	this->Cruise_Block_Flag = this->judg_data_1.judg_dat1.JudgeAbout1.Cruise_Bolck;
 	
 	this->PID_Select();
 	keyboardMouse_ctrl();
 	//remoter shift mode of building shoot
-	if (H7_ctrBoard.deforceFlag)	
+	
+	if (board_rc.remoter.main_channels.thr > 300)
 	{
-		if (board_rc.remoter.main_channels.thr > 300)
-		{
-			board_vision.vis_send_dat.vision_send_struct.buildingShootMode = 1;
-		}
-		if (board_rc.remoter.main_channels.thr < -300)
-		{
-			board_vision.vis_send_dat.vision_send_struct.buildingShootMode = 0;
-		}
+		board_vision.vis_send_dat.vision_send_struct.buildingShootMode = 1;
 	}
+	if (board_rc.remoter.main_channels.thr < -300)
+	{
+		board_vision.vis_send_dat.vision_send_struct.buildingShootMode = 0;
+	}
+	
 
 	if ((H7_ctrBoard.deforceFlag || H7_ctrBoard.pw_voltage < 19) && this->gim_sta != gim_deforce)
 	{
@@ -655,7 +745,8 @@ void UAV_Gimbal::state_change()
 				this->gim_sta = vision_ctrl;
 				if (board_vision.vis_recv_dat.vision_recv_struct.objID == 8)
 				{
-					base_hit_pit = this->vision_recv_ENU.p;
+					//base_hit_pit = this->vision_recv_ENU.p;
+					//base_hit_pit = this->local_ENU.p;
 				}
 				board_led.playMusic(lock_voice,7);
 			}
@@ -664,7 +755,7 @@ void UAV_Gimbal::state_change()
 				this->gim_sta = vision_debug;
 				board_led.playMusic(lock_voice,7);
 			}
-			else if (A_Tick == 1 || board_rc.remoter.main_channels.thr > 300)
+			else if (A_Tick == 1 || board_rc.remoter.main_channels.rud > 300)
 			{
 //				if (!this->Cruise_Block_Flag)
 //				{
@@ -677,6 +768,11 @@ void UAV_Gimbal::state_change()
 		case vision_ctrl:
 			if (!(board_vision.vis_online && (board_rc.remoter.dbus_joy.SW1 == RC::Up || board_rc.remoter.Right_jump) && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
+<<<<<<< Updated upstream
+=======
+				aim_sta = catching;
+				this->outpost_hit_state = 0;
+>>>>>>> Stashed changes
 				this->gim_sta = remoter_ctrl;
 				vis_catch_sta = catching;
 			}
@@ -685,6 +781,11 @@ void UAV_Gimbal::state_change()
 		case vision_debug:
 			if (!(board_vision.vis_online && board_rc.remoter.dbus_joy.SW1 == RC::Down && board_vision.vis_recv_dat.vision_recv_struct.no_Obj == 0))
 			{
+<<<<<<< Updated upstream
+=======
+				aim_sta = catching;
+				this->outpost_hit_state = 0;
+>>>>>>> Stashed changes
 				this->gim_sta = remoter_ctrl;
 				vis_catch_sta = catching;
 			}
@@ -693,6 +794,14 @@ void UAV_Gimbal::state_change()
 		case gim_deforce:
 			if (!H7_ctrBoard.deforceFlag && H7_ctrBoard.pw_voltage > 19)
 			{
+				if (board_rc.remoter.main_channels.rud < -400)
+				{
+					this->check_flag = 1;
+				}
+				if (board_rc.remoter.main_channels.rud > 400)
+				{
+					this->check_flag = 0;
+				}
 				this->gim_sta = this->gim_sta_before_deforce;
 #if USE_GIM_FILE_IF
 				gimbal.gim_file.read(gimbal.gim_file_str.data, sizeof(gimbal.gim_file_str));
@@ -708,48 +817,26 @@ void UAV_Gimbal::state_change()
 			{
 				this->gim_sta = vision_ctrl;
 			}
-			if (A_Tick == 1 || board_rc.remoter.main_channels.thr < -300)
+			if (A_Tick == 1 || board_rc.remoter.main_channels.rud < -300)
 			{
-				//this->gim_sta = remoter_ctrl;
+				
 				this->gim_sta = return_zero;
 			}
-//			if (this->Cruise_Block_Flag)
-//			{
-//				//this->gim_sta = cruise;
-//				this->gim_sta = remoter_ctrl;
-//			}
+
 			break;
 		case return_zero:
 			if (this->rt0_state == 2)
 			{
 				rt0_state = 0;
 				this->gim_sta = remoter_ctrl;
-//				if (this->reboot_flag)
-//				{
-//					H7_ctrBoard.force_reboot = 1;
-//				}
+
 			}
 			break;
 		default:
 			break;
 	}
 	
-//	if (this->gim_sta == gim_deforce || CAS_Sta == 0)
-//	{
-//		if (sysTimer_getTimeS() > 700)
-//		{
-//			this->reboot_flag = 1;
-//			if (this->gim_sta == gim_deforce)
-//			{
-//				this->gim_sta_before_deforce = return_zero;
-//			}
-//			else
-//			{
-//				this->gim_sta = return_zero;
-//			}
-//			
-//		}
-//	}
+
 	
 }
 
@@ -759,18 +846,19 @@ void UAV_Gimbal::ComSend()
 	if (ComSendCnt == COM_SEND_FREQ_DIV)
 	{
 		ComSendCnt = 0;
-		//display5.distance = 3.14;
+
 		display5.distance = board_vision.vis_recv_dat.vision_recv_struct.distance/100;
 		display5.ENEMY_ID = board_vision.vis_recv_dat.vision_recv_struct.objID;
 		display5.fireDecision = board_vision.vis_recv_dat.vision_recv_struct.beat;
-		display5.rotor_state = uav_gun.RotorState;
+		//display5.rotor_state = uav_gun.RotorState;
 		display5.vision_state = (gim_sta == vision_ctrl || gim_sta == vision_debug)?1:0;
 		display5.building_mod = board_vision.vis_send_dat.vision_send_struct.buildingShootMode;
 		display6.vis_yaw = this->vision_recv_ENU.y  - local_ENU.y;
 		display6.vis_pit = this->vision_recv_ENU.p - local_ENU.p;
 		state_about.CAS_State = CAS_Sta;
-		state_about.NUC_Online = board_vision.vis_online;
-		state_about.PS_Lock = uav_gun.LockFlag;
+		state_about.NUC_Online = this->check_flag ? 1:board_vision.vis_online;
+		
+		//state_about.PS_Lock = uav_gun.LockFlag;
 		
 
 
@@ -847,32 +935,70 @@ void UAV_Gimbal::vision_control()
 	
 	if (board_vision.vis_recv_dat.vision_recv_struct.objID == 8)
 	{
-		base_hit_pit += board_rc.remoter.main_channels.ele*UAV_GIMBAL_BASE_HIT_REMOTER_SENS;
-		base_hit_pit -= UAV_GIMBAL_BASE_HIT_MOUSE_SENS*board_rc.remoter.mouse.y;
-		this->local_target_ENU.p = base_hit_pit;
-		this->local_target_ENU.y = board_vision.vis_recv_dat.vision_recv_struct.yaw;
+		static float base_yaw = 0;
+		base_hit_pit_offset += board_rc.remoter.main_channels.ele*UAV_GIMBAL_BASE_HIT_REMOTER_SENS;
+		base_hit_yaw_offset -= board_rc.remoter.main_channels.ail*UAV_GIMBAL_BASE_HIT_REMOTER_SENS;
+		
+		if (board_rc.remoter.dbus_key.CTRL)
+		{
+			base_hit_pit_offset -= UAV_GIMBAL_BASE_HIT_MOUSE_SENS*board_rc.remoter.mouse.y;
+			base_hit_yaw_offset -= UAV_GIMBAL_BASE_HIT_MOUSE_SENS*board_rc.remoter.mouse.x;
+		}
+		
+		static uint8_t last_a, last_d, last_w, last_s;
+		if (last_a == 0 && board_rc.remoter.dbus_key.A)
+			base_hit_yaw_offset += UAV_GIMBAL_BASE_HIT_YAW_OFFSET_UNIT;
+			
+		if (last_d == 0 && board_rc.remoter.dbus_key.D)
+			base_hit_yaw_offset -= UAV_GIMBAL_BASE_HIT_YAW_OFFSET_UNIT;
+			
+		if (last_w == 0 && board_rc.remoter.dbus_key.W)
+			base_hit_pit_offset += UAV_GIMBAL_BASE_HIT_PIT_OFFSET_UNIT;
+			
+		if (last_s == 0 && board_rc.remoter.dbus_key.S)
+			base_hit_pit_offset -= UAV_GIMBAL_BASE_HIT_PIT_OFFSET_UNIT;
+		
+		
+		last_a = board_rc.remoter.dbus_key.A;
+		last_d = board_rc.remoter.dbus_key.D;
+		last_w = board_rc.remoter.dbus_key.W;
+		last_s = board_rc.remoter.dbus_key.S;
+		
+		base_hit_pit = base_pit_vis_filter.Apply(this->vision_recv_ENU.p);
+		this->local_target_ENU.p = base_hit_pit + base_hit_pit_offset;
+		base_yaw = base_yaw_vis_filter.Apply(this->vision_recv_ENU.y);
+		this->local_target_ENU.y = base_yaw + base_hit_yaw_offset;
 	}
 	else
 	{
-		if (this->gim_sta == vision_debug && board_rc.remoter.main_channels.thr < -400)
-		{
-			this->gim_file_str.gim_str.pitch_offset -= board_rc.remoter.main_channels.ele*UAV_GIMBAL_REMOTOR_OFFSET_SENS;
-			this->gim_file_str.gim_str.yaw_offset -= board_rc.remoter.main_channels.ail*UAV_GIMBAL_REMOTOR_OFFSET_SENS;
-			
-		}
-		else if(this->gim_sta == vision_debug && board_rc.remoter.main_channels.thr > 400)
-		{
-			this->gim_file_str.gim_str.pitch_offset = SET_PIT_OFFSET;
-			this->gim_file_str.gim_str.yaw_offset = SET_YAW_OFFSET;
-		}
-		LIMIT_MIN_MAX(this->gim_file_str.gim_str.pitch_offset, -UAV_PITCH_MAX_OFFSET, UAV_PITCH_MAX_OFFSET);  
-		LIMIT_MIN_MAX(this->gim_file_str.gim_str.yaw_offset, -UAV_YAW_MAX_OFFSET, UAV_YAW_MAX_OFFSET);  
-	//	board_vision.vis_send_dat.vision_send_struct.yaw_offset = this->gim_file_str.gim_str.yaw_offset;
-	//	board_vision.vis_send_dat.vision_send_struct.pitch_offset = this->gim_file_str.gim_str.pitch_offset;
 		
-//		this->local_target_ENU.p = -board_vision.vis_recv_dat.vision_recv_struct.pitch;
-//		this->local_target_ENU.y = board_vision.vis_recv_dat.vision_recv_struct.yaw;
-		this->local_target_ENU.p = this->vision_recv_ENU.p;
+		
+		if (board_vision.vis_recv_dat.vision_recv_struct.objID == 6)
+		{
+			if (board_rc.remoter.dbus_key.CTRL)
+				outpost_pitch_offset -= UAV_GIMBAL_BASE_HIT_MOUSE_SENS*board_rc.remoter.mouse.y;
+			
+			float now_outpost_yaw_err = fabsf(this->vision_recv_ENU.y - this->local_ENU.y);
+			if (now_outpost_yaw_err < OUTPOST_STATE_CHANGE_ERR && last_outpost_yaw_err > OUTPOST_STATE_CHANGE_ERR)
+				this->outpost_hit_state++;
+			
+			if (now_outpost_yaw_err > 5)
+				this->outpost_hit_state = 0;
+			
+			last_outpost_yaw_err = now_outpost_yaw_err;
+			
+			LIMIT_MIN_MAX(outpost_pitch_offset, -UAV_PITCH_MAX_OFFSET, UAV_PITCH_MAX_OFFSET);
+			this->local_target_ENU.p = this->vision_recv_ENU.p + outpost_pitch_offset;
+		}
+		else
+		{
+			if (board_rc.remoter.dbus_key.CTRL)
+				ground_pitch_offset -= UAV_GIMBAL_BASE_HIT_MOUSE_SENS*board_rc.remoter.mouse.y;
+			
+			LIMIT_MIN_MAX(ground_pitch_offset, -UAV_PITCH_MAX_OFFSET, UAV_PITCH_MAX_OFFSET);
+			this->local_target_ENU.p = this->vision_recv_ENU.p + ground_pitch_offset;
+		}
+		
 		this->local_target_ENU.y = this->vision_recv_ENU.y;
 	}
 }

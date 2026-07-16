@@ -68,7 +68,9 @@ float RadpsToRpm(float radps);
 
 float Ramp_function_cos(double Input, double min, double max);
 float Ramp_function_sin(double Input, double min, double max);
-
+float fast_sd(float* array, uint16_t num);
+float fast_variance(float* array, uint16_t num);
+float fast_ave(float* array, uint16_t num);
 /** @} */
 
 #endif

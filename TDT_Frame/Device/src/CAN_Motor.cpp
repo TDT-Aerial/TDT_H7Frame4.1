@@ -2,7 +2,7 @@
 #include "PID_Controller.h"
 #include "frame_can.h"
 #include "RTOS_Task.h"
-
+#include "AK_Motor.h"
 
 
 
@@ -141,6 +141,7 @@ void CAN_Motor::motorUpdate()
 
         
     }		
+	AK_Motor::motor_ring();
 	
 }
 
@@ -380,11 +381,25 @@ void DM_Motor::update()
 //	}
 //	canTx(this->txData, this->canPort == CAN1?&hfdcan1 : &hfdcan2, this->sendID);
 }
+uint8_t dm_data[8];
 void DM_Motor::calc(uint8_t *data)
 {
+	memcpy(dm_data,data,8);
 	canInfo.masterId = (data[0]) & 0x0F;
     canInfo.errCode = (data[0]) >> 4;
-    canInfo.pos_rad = uint_to_float(int((data[1] << 8) | data[2]), P_MIN, P_MAX, 16);         // (-12.5,12.5)
+	float pos_rad_tmp = uint_to_float(int((data[1] << 8) | data[2]), P_MIN, P_MAX, 16);         // (-12.5,12.5)
+    if (canInfo.pos_rad - pos_rad_tmp < (P_MIN-P_MAX)/2)
+	{
+		canInfo.round++;
+	}
+	if (canInfo.pos_rad - pos_rad_tmp > (P_MAX-P_MIN)/2)
+	{
+		canInfo.round--;
+	}
+	
+	
+	canInfo.pos_rad = pos_rad_tmp;
+	canInfo.pos_rad_overround = pos_rad_tmp+canInfo.round*(P_MAX-P_MIN);
     canInfo.vel_rads = uint_to_float(int((data[3] << 4) | (data[4] >> 4)), V_MIN, V_MAX, 12); // (-45.0,45.0)
     canInfo.toq_nm = uint_to_float(int(((data[4] & 0xF) << 8) | data[5]), T_MIN, T_MAX, 12);  // (-18.0,18.0)
     canInfo.tMos_c = (float)(data[6]);
@@ -424,4 +439,53 @@ void DM_Motor::mitCtrl(float p_des, float v_des, float kp, float kd, float t_ff)
     txData[5] = (kd_tmp >> 4);
     txData[6] = ((kd_tmp & 0xF) << 4) | (tor_tmp >> 8);
     txData[7] = tor_tmp;
+}
+
+
+void YPF_Motor::calc(uint8_t* data)
+{
+	memcpy(fb.data,data,8);
+	if (fb.feedback.type == 0)
+	{
+		float tmp = fb.feedback.pos* (360.0f / 16383.0f);
+		if (tmp - this->fb_position > 300)
+		{
+			this->round--;
+		}
+		else if (tmp - this->fb_position < -300)
+		{
+			this->round++;
+		}
+		this->fb_position = tmp;
+		this->total_angle = tmp + this->round*360;
+		this->fb_speed = (fb.feedback.speed_dir?1:-1)*(float)(fb.feedback.speed)*max_spd/8191;
+		this->fb_current = fb.feedback.torque;
+	}
+}
+void YPF_Motor::deforceExcute()
+{
+	this->cmd.cmd.type = 0;
+	this->cmd.cmd.torque = 0;
+	can_send(this->canPort == CAN1?&hfdcan1 : &hfdcan2, cmd_id, cmd.data, 8);
+	//canTx(cmd.data, this->canPort == CAN1?&hfdcan1 : &hfdcan2, this->can_id);
+	
+}
+void YPF_Motor::update()
+{
+	
+	switch (this->ctrlMod)
+	{
+		case motor_pos:
+			if (this->angleController != NULL)	//NULL pointer protect
+				this->speed = this->angleController->Calc(position);
+		case motor_spd:
+			if (this->speedController != NULL)
+				this->current = this->speedController->Calc(speed);
+		case motor_cur:
+			
+			break;
+	}
+	this->cmd.cmd.type = 0;
+	this->cmd.cmd.torque = this->current;
+	can_send(this->canPort == CAN1?&hfdcan1 : &hfdcan2, cmd_id, cmd.data, 8);
 }

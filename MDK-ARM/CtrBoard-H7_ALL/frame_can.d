@@ -276,4 +276,5 @@ ctrboard-h7_all/frame_can.o: ..\TDT_Frame\Bsp\src\frame_can.cpp \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\iterator \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\tuple \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdexcept \
-  ..\TDT_Frame\Bsp\inc\CAN_Msg.h
+  ..\TDT_Frame\Bsp\inc\CAN_Msg.h ..\custom\Device\inc\AK_Motor.h \
+  ..\TDT_Frame\Alg\inc\Controller.h ..\TDT_Frame\Task\inc\RTOS_Task.h

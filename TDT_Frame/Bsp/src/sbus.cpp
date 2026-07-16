@@ -136,10 +136,10 @@ inline RC::SWPos ch_to_pos(uint16_t ch)
 /// @param buf the data recieved by the serial port
 void RC::dbus_frame_parse(uint8_t *buf)
 {
-	remoter.rc.ch[0] = my_deathzoom_sbus(((buf[0] | (buf[1] << 8)) & 0x07ff)-1024,10); //Channel 0
-	remoter.rc.ch[1] = my_deathzoom_sbus((((buf[1] >> 3) | (buf[2] << 5)) & 0x07ff) - 1024, 10); //Channel 1
-	remoter.rc.ch[2] = my_deathzoom_sbus((((buf[2] >> 6) | (buf[3] << 2) | (buf[4] << 10)) & 0x07ff) - 1024, 10); //Channel 2
-	remoter.rc.ch[3] = my_deathzoom_sbus((((buf[4] >> 1) | (buf[5] << 7)) & 0x07ff) - 1024, 10); //Channel 3	
+	remoter.rc.ch[0] = my_deathzoom_sbus(((buf[0] | (buf[1] << 8)) & 0x07ff)-1024,20); //Channel 0
+	remoter.rc.ch[1] = my_deathzoom_sbus((((buf[1] >> 3) | (buf[2] << 5)) & 0x07ff) - 1024, 20); //Channel 1
+	remoter.rc.ch[2] = my_deathzoom_sbus((((buf[2] >> 6) | (buf[3] << 2) | (buf[4] << 10)) & 0x07ff) - 1024, 20); //Channel 2
+	remoter.rc.ch[3] = my_deathzoom_sbus((((buf[4] >> 1) | (buf[5] << 7)) & 0x07ff) - 1024, 20); //Channel 3	
 	remoter.rc.ch[4] = ((buf[5] >> 4) & 0x000C) >> 2; //Switch left
 	remoter.rc.ch[5] = ((buf[5] >> 4) & 0x0003); //Switch right
 	remoter.rc.ch[11] = -1*my_deathzoom_sbus(((buf[16] | (buf[17] << 8)) & 0x07ff)-1024,5); //Channel 11
@@ -289,10 +289,10 @@ void RC::sbus_frame_parse(uint8_t *buf)
     remoter.rc.ch[8] = ((buf[12] | buf[13] << 8) & 0x07FF);
     remoter.rc.ch[9] = ((buf[13] >> 3 | buf[14] << 5) & 0x07FF);
 
-	remoter.main_channels.ail = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_AIL_CH] - SBUS_MID_VALUE);
-	remoter.main_channels.ele = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_ELE_CH] - SBUS_MID_VALUE);
-	remoter.main_channels.rud = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_RUB_CH] - SBUS_MID_VALUE);
-	remoter.main_channels.thr = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_THR_CH] - SBUS_MID_VALUE);
+	remoter.main_channels.ail = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_AIL_CH] - SBUS_MID_VALUE, 5);
+	remoter.main_channels.ele = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_ELE_CH] - SBUS_MID_VALUE, 5);
+	remoter.main_channels.rud = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_RUB_CH] - SBUS_MID_VALUE, 5);
+	remoter.main_channels.thr = my_deathzoom_sbus(remoter.rc.ch[UAV_SBUS_THR_CH] - SBUS_MID_VALUE, 5);
 	
 	remoter.sbus_joy.SWA = ch_to_pos(remoter.rc.ch[SBUS_JOY_SWA_CH]); 
 	remoter.sbus_joy.SWB = ch_to_pos(remoter.rc.ch[SBUS_JOY_SWB_CH]); 

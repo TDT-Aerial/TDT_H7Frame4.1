@@ -23,11 +23,11 @@ TimeSimultaneity::TimeSimultaneity(int max_size, int tick_max_size, int bit_rate
     max_size_ = max_size;
     tick_size_ = tick_max_size;
     bit_rate_ = bit_rate;
-    data_ = pvPortMalloc(max_size * tick_max_size + max_size * sizeof(float));
+    data_ = malloc(max_size * tick_max_size + max_size * sizeof(float));
     while (data_ == NULL)
     {
         // todo:电控错误处理
-        data_ = pvPortMalloc(max_size * tick_max_size + max_size * sizeof(float));
+        data_ = malloc(max_size * tick_max_size + max_size * sizeof(float));
     }
     memset(data_, 0, max_size * tick_max_size + max_size * sizeof(float));
     rcnt_catch = new int[max_size_];

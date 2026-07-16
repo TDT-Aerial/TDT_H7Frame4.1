@@ -357,3 +357,31 @@ float Ramp_function_cos(double Input, double min, double max) //TODO
 
 	return LIMIT((my_cos(MY_PPPIII * 0.5f / (max - min) * (Input - min))), 0.0f, 1.0f);
 }
+
+float fast_ave(float* array, uint16_t num)
+{
+	float tmp = 0;
+	for (uint16_t i = 0; i < num; i++)
+	{
+		tmp += array[i];
+	}
+	tmp = tmp/(float)num;
+	return tmp;
+}
+
+float fast_variance(float* array, uint16_t num)
+{
+	float ave = fast_ave(array, num);
+	float tmp = 0;
+	for (uint16_t i = 0; i < num; i++)
+	{
+		tmp += pow(array[i] - ave, 2);
+	}
+	tmp = tmp/(float)num;
+	return tmp;
+}
+
+float fast_sd(float* array, uint16_t num)
+{
+	return my_sqrt(fast_variance(array, num));
+}

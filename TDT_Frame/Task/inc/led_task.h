@@ -9,12 +9,12 @@
 //#include "frame_can.h"
 //#include "sbus.h"
 #define MAIN_LUMINANCE 70
-#define SEMIBREVE_LENGTH 1000/2
+#define SEMIBREVE_LENGTH 700/2
 #define HALF_NOTE_LENGTH SEMIBREVE_LENGTH/2
 #define CROTCHET_LENGTH HALF_NOTE_LENGTH/2
 #define QUAVER_LENGTH CROTCHET_LENGTH/2
 #define BASE_NOTE_ARR 4778 //C###4
-#define STOP_PERSENT 0.1
+#define STOP_PERSENT 0.25
 
 typedef struct
 {
@@ -73,7 +73,7 @@ public:
 	uint32_t music_note_index = 0;
 	uint8_t music_playing = 0;
 	
-	music_note start_voice[7];
+	music_note start_voice[9];
 	music_note deforce_voice[3];
 	music_note onforce_voice[3];
 

@@ -1,4 +1,4 @@
-//#include "Matrix.h"
+#include "Matrix.h"
 
 //template <uint8_t ROW, uint8_t COL>
 //Matrix<ROW, COL> Matrix<ROW, COL>::inv()

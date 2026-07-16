@@ -23,12 +23,12 @@
 //#define ONE_BULLET_POSITION 1992.4364f
 //#define ONE_BULLET_POSITION 2565
 #define LOCK_JUDG_POSITION_DIFFER ONE_BULLET_POSITION*10
-#define LOCK_DISSMISS_TIME 1000
+#define LOCK_DISSMISS_TIME 100
 #define RUN_CIRCLE_TIME 2
 #define SAME_POSITION_ACCEPTABLE_DIFF 360
 #define FULL_FREQ 23
-#define SLOW_FREQ_1 10
-#define SLOW_FREQ_2 20
+#define SLOW_FREQ_1 17.5
+#define SLOW_FREQ_2 8.5
 #define ROTOR_READY_TIM 2
 #define ROTOR_OFF_TIM 4
 #define ROTOR_SPD 37
@@ -37,12 +37,15 @@
 #define MIN_ACCEPTABLE_BLT_SPD 10
 #define ROTOR_DIFFER 0
 #define FIRE this->fm_freq = FULL_FREQ
+#define BASE_FIRE this->fm_freq = SLOW_FREQ_1
+#define CHECK_FIRE this->fm_freq = SLOW_FREQ_2
 #define CEASE_FIRE this->fm_freq = 0
 #define MIN_BLT_SPD 22
 #define MAX_BLT_SPD 24
 #define NORMAL_BLT_SPD 23
 #define NORMAL_VOL 24.0f
-
+#define BASE_SHOOT_TIM 1
+#define BASE_RST_TIM 0.6
 typedef enum
 {
 	unlock,
@@ -81,7 +84,7 @@ public:
 	
 gun();
 	
-	DJI_Motor fm_motor = DJI_Motor(CAN1, 0X206, DJI_M2006);//feed mechanism motor
+	DJI_Motor fm_motor = DJI_Motor(CAN1, 0X201, DJI_M2006);//feed mechanism motor
 	PID_Ctrl fm_spd = PID_Ctrl(2,0,0,0.001f,DJI_Motor::getCurrentLimit(DJI_M2006),&fm_motor.canInfo.speed_dps);
 	//PID_Ctrl fm_pos = PID_Ctrl(5,0,0,0,DJI_Motor::getSpeedLimit(DJI_M2006),&fm_motor.canInfo.total_angle_f);
 	Advanced_PID fm_pos = Advanced_PID(&fm_motor.canInfo.total_angle_f);

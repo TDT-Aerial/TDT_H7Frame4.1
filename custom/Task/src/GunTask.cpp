@@ -41,118 +41,154 @@ gun::gun() : RTOS_Task(GunTaskHandle, osPriorityNormal, GUN_TASK_SIZE, gun_task_
 
 void gun::gun_update()
 {
-	vol_fac = NORMAL_VOL/H7_ctrBoard.pw_voltage;
-	if (gimbal.gim_file_str.gim_str.rotor_spd > 0)
-	{
-		motor_spd = gimbal.gim_file_str.gim_str.rotor_spd;
-		rotor_spd_spp_r.reset({0,0}, {motor_spd - ROTOR_DIFFER}, ROTOR_READY_TIM); 
-		rotor_spd_spp_l.reset({0,0}, {motor_spd + ROTOR_DIFFER}, ROTOR_READY_TIM);
-		rotor_stop_spp_r.reset({motor_spd - ROTOR_DIFFER}, {0,0}, ROTOR_OFF_TIM);
-		rotor_stop_spp_l.reset({motor_spd + ROTOR_DIFFER}, {0,0}, ROTOR_OFF_TIM);
-	}
-	static uint8_t first_blt_ctrl = 1;
 	
-	if (this->bullet_spd != (float)gimbal.judg_data_1.bullet_spd)
+	if ((sysTimer_getTimeS() - rotor_on_tim > ROTOR_READY_TIM))
 	{
-		if (first_blt_ctrl == 0)
-		{
-			this->bullet_spd = (float)gimbal.judg_data_1.bullet_spd;
-			if (this->bullet_spd > MIN_ACCEPTABLE_BLT_SPD)
-			{
-				if (this->bullet_spd < MIN_BLT_SPD)
-				{
-					motor_spd += this->bullet_ctrl_kp*(NORMAL_BLT_SPD - bullet_spd);
-				}
-				if (this->bullet_spd > MAX_BLT_SPD)
-				{
-					motor_spd += this->bullet_ctrl_kp*(NORMAL_BLT_SPD - bullet_spd);
-				}
-				LIMIT_MIN_MAX(motor_spd, MIN_ROTOR_SPD, MAX_ROTOR_SPD);
-			}
-			gimbal.gim_file_str.gim_str.rotor_spd = motor_spd;
-		}
-		else
-		{
-			first_blt_ctrl = 0;
-		}
-		
-		
-	}
-	else
-	{
-		this->bullet_spd = (float)gimbal.judg_data_1.bullet_spd;
-	}
-	//�������
-	if (RotorState == on && (sysTimer_getTimeS() - rotor_on_tim > ROTOR_READY_TIM))
-	{
-		static float last_ch11 = 0;
-		if (board_rc.remoter.rc.ch[11] > 400 || board_rc.remoter.left_jump)
-		{
-			if (board_rc.remoter.dbus_joy.SW1 == RC::Down)
-			{
-				if (board_vision.vis_recv_dat.vision_recv_struct.beat)
-				{
-					FIRE;
-				}
-				else
-				{
-					CEASE_FIRE;
-				}
-			}
-			else
-			{
-				FIRE;
-			}
-		}
-		else if (gimbal.gim_sta == vision_ctrl)
-		{
-//			static uint8_t last_beat = 0;
-//			if(board_vision.vis_recv_dat.vision_recv_struct.beat && last_beat == 0)
-//				one_bullet_flag = 1;
-//			
-//			last_beat = board_vision.vis_recv_dat.vision_recv_struct.beat;
-			if (board_vision.vis_recv_dat.vision_recv_struct.beat)
-				FIRE;
-		}
-		else
-		{
-			CEASE_FIRE;
-		}
-		
-		
-		if (last_ch11 > -400 && board_rc.remoter.rc.ch[11] < -400)
-		{
-			
-			one_bullet_flag = 1;
-		}
-		last_ch11 = board_rc.remoter.rc.ch[11];
-	}
-//	RotorState = on;
-//	if (sysTimer_getTimeS() > 5)
-//		debug_flag = 1;
-	
-	if ((board_rc.remoter.sbus_joy.SWB == RC::Up  || board_rc.remoter.dbus_joy.SW2 == RC::Up || debug_flag) && gimbal.CAS_Sta)
-	{
-		if (RotorState == off)
-		{
-			rotor_on_tim = sysTimer_getTimeS();
-		}
 		RotorState = on;
 	}
-	else
-	{
-		if (RotorState == on)
-		{
-			rotor_off_tim = sysTimer_getTimeS();
-		}
-		RotorState = off;
-//		motor_spd += board_rc.remoter.main_channels.thr*0.000001*sen;
-//		motor_differ += board_rc.remoter.main_channels.rud*0.000001*sen;
-	}
-	left_motor.ctrlThr(RotorState == on ? vol_fac*this->rotor_spd_spp_l.now_state(sysTimer_getTimeS() - rotor_on_tim).x:vol_fac*this->rotor_stop_spp_l.now_state(sysTimer_getTimeS() - rotor_off_tim).x);
-	right_motor.ctrlThr(RotorState == on ?vol_fac*this->rotor_spd_spp_r.now_state(sysTimer_getTimeS() - rotor_on_tim).x:vol_fac*this->rotor_stop_spp_r.now_state(sysTimer_getTimeS() - rotor_off_tim).x);
-//	left_motor.ctrlThr(RotorState == on ? motor_spd + motor_differ:0);
-//	right_motor.ctrlThr(RotorState == on ? motor_spd - motor_differ:0);
+	left_motor.ctrlThr(RotorState == on ? motor_spd + motor_differ:0);
+	right_motor.ctrlThr(RotorState == on ? motor_spd - motor_differ:0);
+//	vol_fac = NORMAL_VOL/H7_ctrBoard.pw_voltage;
+//	if (gimbal.gim_file_str.gim_str.rotor_spd > 0)
+//	{
+//		motor_spd = gimbal.gim_file_str.gim_str.rotor_spd;
+//		rotor_spd_spp_r.reset({0,0}, {motor_spd - ROTOR_DIFFER}, ROTOR_READY_TIM); 
+//		rotor_spd_spp_l.reset({0,0}, {motor_spd + ROTOR_DIFFER}, ROTOR_READY_TIM);
+//		rotor_stop_spp_r.reset({motor_spd - ROTOR_DIFFER}, {0,0}, ROTOR_OFF_TIM);
+//		rotor_stop_spp_l.reset({motor_spd + ROTOR_DIFFER}, {0,0}, ROTOR_OFF_TIM);
+//	}
+//	static uint8_t first_blt_ctrl = 1;
+//	
+//	if (this->bullet_spd != (float)gimbal.judg_data_1.bullet_spd)
+//	{
+//		if (first_blt_ctrl == 0)
+//		{
+//			
+//				
+//			this->bullet_spd = (float)gimbal.judg_data_1.bullet_spd;
+//			if (this->bullet_spd > MIN_ACCEPTABLE_BLT_SPD)
+//			{
+//				if (this->bullet_spd < MIN_BLT_SPD)
+//				{
+//					motor_spd += this->bullet_ctrl_kp*(NORMAL_BLT_SPD - bullet_spd);
+//				}
+//				if (this->bullet_spd > MAX_BLT_SPD)
+//				{
+//					motor_spd += this->bullet_ctrl_kp*(NORMAL_BLT_SPD - bullet_spd);
+//				}
+//				LIMIT_MIN_MAX(motor_spd, MIN_ROTOR_SPD, MAX_ROTOR_SPD);
+//			}
+//			
+//			gimbal.gim_file_str.gim_str.rotor_spd = motor_spd;
+//		}
+//		else
+//		{
+//			
+//			first_blt_ctrl = 0;
+//		}
+//		
+//		
+//	}
+//	else
+//	{
+//		this->bullet_spd = (float)gimbal.judg_data_1.bullet_spd;
+//	}
+//	
+//	
+//	//�������
+//	if (RotorState == on && (sysTimer_getTimeS() - rotor_on_tim > ROTOR_READY_TIM))
+//	{
+//		static float last_ch11 = 0;
+//		if (board_rc.remoter.rc.ch[11] > 400 || board_rc.remoter.left_jump)
+//		{
+//			if (board_rc.remoter.dbus_joy.SW1 == RC::Down)
+//			{
+//				if (board_vision.vis_recv_dat.vision_recv_struct.beat)
+//				{
+//					FIRE;
+//				}
+//				else
+//				{
+//					CEASE_FIRE;
+//				}
+//			}
+//			else if (board_vision.vis_recv_dat.vision_recv_struct.objID == 8 && gimbal.gim_sta == vision_ctrl)
+//			{
+//				BASE_FIRE;
+////				static float lst_start_fire_tim = 0;
+////				if (sysTimer_getTimeS() - lst_start_fire_tim > BASE_SHOOT_TIM + BASE_RST_TIM)
+////				{
+////					lst_start_fire_tim = sysTimer_getTimeS();
+////				}
+////				if (sysTimer_getTimeS() - lst_start_fire_tim < BASE_SHOOT_TIM)
+////				{
+////					FIRE;
+////				}
+////				else
+////				{
+////					CEASE_FIRE;
+////				}
+//			}
+//			else if (gimbal.check_flag)
+//			{
+//				CHECK_FIRE;
+//			}
+//			else 
+//			{
+//				FIRE;
+//			}
+//		}
+//		else if (gimbal.gim_sta == vision_ctrl && board_vision.vis_recv_dat.vision_recv_struct.objID != 8)
+//		{
+////			static uint8_t last_beat = 0;
+////			if(board_vision.vis_recv_dat.vision_recv_struct.beat && last_beat == 0)
+////				one_bullet_flag = 1;
+////			
+////			last_beat = board_vision.vis_recv_dat.vision_recv_struct.beat;
+//			if (board_vision.vis_recv_dat.vision_recv_struct.beat)
+//				FIRE;
+//		}
+//		else
+//		{
+//			CEASE_FIRE;
+//		}
+//		
+//		
+//		if (last_ch11 > -400 && board_rc.remoter.rc.ch[11] < -400)
+//		{
+//			
+//			one_bullet_flag = 1;
+//		}
+//		last_ch11 = board_rc.remoter.rc.ch[11];
+//	}
+////	RotorState = on;
+////	if (sysTimer_getTimeS() > 5)
+////		debug_flag = 1;
+//	
+//	
+//	if ((board_rc.remoter.sbus_joy.SWB == RC::Up  || board_rc.remoter.dbus_joy.SW2 == RC::Up || debug_flag))
+//	{
+//		if (RotorState == off)
+//		{
+//			rotor_on_tim = sysTimer_getTimeS();
+//			//one_bullet_flag = 1;
+//		}
+//		RotorState = on;
+//	}
+//	else
+//	{
+//		if (RotorState == on)
+//		{
+//			rotor_off_tim = sysTimer_getTimeS();
+//		}
+//		RotorState = off;
+////		motor_spd += board_rc.remoter.main_channels.thr*0.000001*sen;
+////		motor_differ += board_rc.remoter.main_channels.rud*0.000001*sen;
+//	}
+//	left_motor.ctrlThr(RotorState == on ? vol_fac*this->rotor_spd_spp_l.now_state(sysTimer_getTimeS() - rotor_on_tim).x:vol_fac*this->rotor_stop_spp_l.now_state(sysTimer_getTimeS() - rotor_off_tim).x);
+//	right_motor.ctrlThr(RotorState == on ?vol_fac*this->rotor_spd_spp_r.now_state(sysTimer_getTimeS() - rotor_on_tim).x:vol_fac*this->rotor_stop_spp_r.now_state(sysTimer_getTimeS() - rotor_off_tim).x);
+////	left_motor.ctrlThr(RotorState == on ? motor_spd + motor_differ:0);
+////	right_motor.ctrlThr(RotorState == on ? motor_spd - motor_differ:0);
 }
 void gun::fm_update()
 {

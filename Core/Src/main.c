@@ -88,11 +88,15 @@ void MX_FREERTOS_Init(void);
   * @brief  The application entry point.
   * @retval int
   */
+
 int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+//	for (uint64_t i = 0; i < 5*1e6f; i++)
+//	{}
+//	for (uint64_t i = 0; i < 5*1e6f; i++)
+	{}
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/

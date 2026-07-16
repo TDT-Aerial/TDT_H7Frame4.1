@@ -75,7 +75,7 @@ void RGB_Led::LedTask_Entry(void const *argument)
 	
 	H7_ctrBoard.init();
 	PWM_Item::pwm_start();
-	
+	In_Item::init();
 	// test_data.write_dat(buf2);
 
 	/* Infinite loop */
@@ -95,7 +95,7 @@ void RGB_Led::LedTask_Entry(void const *argument)
 			H7_ctrBoard.can2_tx_freq = (float)(can2_send_num - last_can2_tx_num);
 			last_can2_tx_num = can2_send_num ;
 		}
-		
+		canCheck();
 		can_count_div_tim ++;
 		static uint8_t last_deforce_flag = REMOTER_USED;
 		if (last_deforce_flag  && !H7_ctrBoard.deforceFlag)
@@ -229,7 +229,7 @@ void RGB_Led::playMusic(music_note* note_list_, uint8_t len)
 	
 	
 }
-RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF_SIZE, static_task)
+RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityRealtime, LED_TASK_BUF_SIZE, static_task)
 {
 
 	rgbColor = main_color;
@@ -242,16 +242,42 @@ RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF
 	i++;
 	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
+	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
 	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
-	i++;
 	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
 	i++;
-	start_voice[i] = {HALF_NOTE_LENGTH, 5, 0};
+	start_voice[i] = {HALF_NOTE_LENGTH, 3, 0};
 	i++;
+	start_voice[i] = {CROTCHET_LENGTH, 2, 0};
+	i++;
+	start_voice[i] = {CROTCHET_LENGTH, 3, 0};
+	i++;
+	start_voice[i] = {SEMIBREVE_LENGTH, 2, 0};
+	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 5, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 6, 0};
+//	i++;
+//	start_voice[i] = {HALF_NOTE_LENGTH, 3, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 2, 0};
+//	i++;
+//	start_voice[i] = {CROTCHET_LENGTH, 3, 0};
+//	i++;
+//	start_voice[i] = {HALF_NOTE_LENGTH, 2, 0};
+//	i++;
+//	start_voice[i] = {SEMIBREVE_LENGTH, 1, 0};
+//	i++;
+	
+	
 	i = 0;
 	deforce_voice[i] = {CROTCHET_LENGTH, 3, 0};
 	i++;
@@ -349,5 +375,5 @@ RGB_Led::RGB_Led() : RTOS_Task(this->LedTask_Entry, osPriorityHigh, LED_TASK_BUF
 //	little_star[i] = {SEMIBREVE_LENGTH, 2, 0};
 //	i++;
 //	little_star[i] = {SEMIBREVE_LENGTH*2, 1, 0};
-	playMusic(start_voice, 7);
+	playMusic(start_voice, 9);
 }

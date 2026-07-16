@@ -41,6 +41,7 @@ void Board_IMU_Task_Entry(void const *argument)
 	}
 	for (;;)
 	{
+		board_imu.half_T = board_imu.imu_cycle.get_Cycle_S()/2;
 		float readImuTime = sysTimer_getTimeS();
 		BMI088_read(board_imu.attitude_data.raw_gyro, board_imu.attitude_data.raw_acc, &board_imu.imu_temp);
 		readImuTime += sysTimer_getTimeS();
@@ -69,16 +70,29 @@ void Board_IMU_Task_Entry(void const *argument)
 			board_imu.ACC_Filter();
 			
 			board_imu.AHRS_update(board_imu.attitude_data.imuQuat, board_imu.attitude_data.gyro, board_imu.attitude_data.acc);
+			
 			board_imu.GetAngle(board_imu.attitude_data.imuQuat, board_imu.attitude_data.imuAngle + INS_YAW_ADDRESS_OFFSET, board_imu.attitude_data.imuAngle + INS_PITCH_ADDRESS_OFFSET, board_imu.attitude_data.imuAngle + INS_ROLL_ADDRESS_OFFSET);
 			
 		}
 
 		
 		board_imu.tempCtrl();
+<<<<<<< Updated upstream
 		board_vision.vis_send_yaw = board_imu.FusionAngle.yaw;
 		board_vision.vis_send_pit = board_imu.FusionAngle.roll;
+=======
+		board_vision.vis_send_yaw = board_imu.attitude_data.imuAngle[INS_YAW_ADDRESS_OFFSET];
+		board_vision.vis_send_pit = board_imu.attitude_data.imuAngle[INS_ROLL_ADDRESS_OFFSET];
+		board_vision.vis_send_roll = board_imu.attitude_data.imuAngle[INS_PITCH_ADDRESS_OFFSET];
+>>>>>>> Stashed changes
 		board_vision.imu_tim = readImuTime;
-		board_vision.SerialPort_Send();
+		static uint8_t i = 0;
+		i++;
+		if (i == 10)
+		{
+			i = 0;
+			board_vision.SerialPort_Send();
+		}
 		
 		osDelay(2);
 	}
@@ -103,7 +117,9 @@ imu_calc::imu_calc() : RTOS_Task(Board_IMU_Task_Entry, osPriorityHigh, IMU_TASK_
 
 void imu_calc::AHRS_update(float quat[4], float gyro[3], float accel[3])
 {
+#if !IMU_USE_FUSION
 	MahonyAHRSupdateIMU(quat, gyro[0], gyro[1], gyro[2], accel[0], accel[1], accel[2]);
+<<<<<<< Updated upstream
 	local_g = this->attitude_data.acc_m;
 	float g0, g1, g2;
 	g0 = gyro[0]*180/3.14;
@@ -114,6 +130,22 @@ void imu_calc::AHRS_update(float quat[4], float gyro[3], float accel[3])
 	this->fusion_temp.accelerometer = {accel[0]/local_g, accel[1]/local_g, accel[2]/local_g}; //actual accelerometer data in g
 
 	FusionAhrsUpdateNoMagnetometer(&ahrs, this->fusion_temp.gyroscope, this->fusion_temp.accelerometer, (float)ImuCycle.get_Cycle()/1e6f);
+=======
+#else	
+	local_g = attitude_data.acc_m;
+	for (uint8_t i = 0; i < 3; i++)
+	{
+		this->fusion_temp.gyroscope.array[i] = gyro[i]*180/3.14;
+	}
+//	float gyro0 = gyro[0]*180/3.14;
+//	float gyro1 = gyro[0]*180/3.14;
+//	float gyro2 = gyro[0]*180/3.14;
+//	this->fusion_temp.gyroscope = {gyro0, gyro1, gyro2}; // actual gyroscope data in degrees/s
+	this->fusion_temp.gyroscope = FusionOffsetUpdate(&this->fusion_temp.fusionOffset,this->fusion_temp.gyroscope) ;
+	this->fusion_temp.accelerometer = {accel[0]/local_g, accel[1]/local_g, accel[2]/local_g}; //actual accelerometer data in g
+
+	FusionAhrsUpdateNoMagnetometer(&ahrs, this->fusion_temp.gyroscope, this->fusion_temp.accelerometer, half_T*2);
+>>>>>>> Stashed changes
 
 	const FusionEuler euler = FusionQuaternionToEuler(FusionAhrsGetQuaternion(&ahrs));
 	
@@ -126,6 +158,7 @@ void imu_calc::AHRS_update(float quat[4], float gyro[3], float accel[3])
 	FusionAngle.pitch = euler.angle.pitch ;
 	
 	fusion_temp.lastyaw = euler.angle.yaw ;
+<<<<<<< Updated upstream
 }
 
 void imu_calc::Fusion_Init()
@@ -141,10 +174,14 @@ void imu_calc::Fusion_Init()
     };
     FusionAhrsSetSettings(&ahrs, &settings);
 	FusionOffsetInitialise(&this->fusion_temp.fusionOffset , 500) ;
+=======
+#endif
+>>>>>>> Stashed changes
 }
 
 void imu_calc::GetAngle(float q[4], float *yaw, float *pitch, float *roll)
 {
+#if !IMU_USE_FUSION
 	*yaw = atan2f(2.0f * (q[0] * q[3] + q[1] * q[2]), 2.0f * (q[0] * q[0] + q[1] * q[1]) - 1.0f) * 180 / 3.14;
 	*pitch = asinf(-2.0f * (q[1] * q[3] - q[0] * q[2])) * 180 / 3.14;
 	*roll = atan2f(2.0f * (q[0] * q[1] + q[2] * q[3]), 2.0f * (q[0] * q[0] + q[3] * q[3]) - 1.0f) * 180 / 3.14;
@@ -159,6 +196,21 @@ void imu_calc::GetAngle(float q[4], float *yaw, float *pitch, float *roll)
 	}
 	this->attitude_data.last_yaw = *yaw;
 	this->attitude_data.yaw_overRound = *yaw + this->attitude_data.yaw_round * 360;
+#else
+	*yaw = this->FusionAngle.yaw;
+	*pitch = this->FusionAngle.pitch;
+	*roll = this->FusionAngle.roll;
+	this->attitude_data.yaw_overRound = this->FusionAngle.yaw;
+	for (uint8_t i = 0; i < 4; i++)
+	{
+		q[i] = this->ahrs.quaternion.array[i];
+
+	}
+#if USB_OUT_IMU
+	USB_printf("%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n", q[0],q[1],q[2],q[3],*pitch,*roll,*yaw);
+#endif
+	
+#endif
 }
 
 void imu_calc::ACC_Filter()
@@ -225,6 +277,7 @@ void imu_calc::Cali_Acc()
 		}
 		this->acc_cali_index ++;
 		cali_tim = 0;
+		ready_to_cali = 0;
 		if (this->acc_cali_index == 6)
 		{
 			
@@ -259,7 +312,7 @@ void imu_calc::Cali_Acc()
 		}
 		
 	}
-	else
+	else if (ready_to_cali)
 	{
 		if (cali_tim == IMU_ACC_CALI_PRE_TIM)
 		{

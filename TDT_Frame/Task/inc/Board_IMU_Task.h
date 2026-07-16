@@ -10,7 +10,10 @@
 #include "led_task.h"
 #include "Matrix.h"
 #include "Fusion_AHRS.h"
+<<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
 
 #define IMU_FLASH_ADDR 0x0000000FF
 #define INS_YAW_ADDRESS_OFFSET    2
@@ -36,15 +39,15 @@
 #define KD          10.f
 #define MAX_OUT     500
 
-#define IMU_GYRO_Z_LPF 50
-#define IMU_GYRO_Y_LPF 50
-#define IMU_GYRO_X_LPF 50
-#define IMU_ACC_Z_LPF 50
-#define IMU_ACC_Y_LPF 50
-#define IMU_ACC_X_LPF 50
-#define IMU_USE_MAF_IF 1
-#define IMU_GYRO_MAF_BUFF_LEN 10
-#define IMU_ACC_MAF_BUFF_LEN 10
+#define IMU_GYRO_Z_LPF 100
+#define IMU_GYRO_Y_LPF 100
+#define IMU_GYRO_X_LPF 100
+#define IMU_ACC_Z_LPF 100
+#define IMU_ACC_Y_LPF 100
+#define IMU_ACC_X_LPF 100
+#define IMU_USE_MAF_IF 0
+#define IMU_GYRO_MAF_BUFF_LEN 3
+#define IMU_ACC_MAF_BUFF_LEN 3
 
 #define IMU_LOCAL_G 9.8035f
 #define IMU_DEATH_ZOOM_IF 0
@@ -52,6 +55,8 @@
 
 #define IMU_ACC_CALI 1
 
+#define IMU_USE_FUSION 1
+#define USB_OUT_IMU 0
 class imu_calc : public RTOS_Task
 {
 public:
@@ -101,6 +106,7 @@ public:
 	float imu_temp;
 	uint8_t force_cali_flag : 1;
 	uint8_t force_acc_cali_flag : 1;
+	uint8_t ready_to_cali : 1;
 	int8_t imu_state = 1;
 	
 	float out = 0;
@@ -123,6 +129,7 @@ public:
 	MovingAverageFilter<float, IMU_ACC_MAF_BUFF_LEN> maf_acc_y;
 	MovingAverageFilter<float, IMU_ACC_MAF_BUFF_LEN> maf_acc_x;
 	
+<<<<<<< Updated upstream
 public:
 	Cycle ImuCycle = Cycle();
 	FusionAhrs ahrs; //Fusion解算设定
@@ -131,14 +138,45 @@ public:
 	// Fusion_AHRS输出欧拉角
 	struct Fusion_Angle 
 	{
+=======
+	FusionAhrs ahrs; //Fusion解算设定
+	
+	void taskInit() override
+	{
+		FusionAhrsInitialise(&ahrs);
+	 // Set AHRS algorithm settings
+    const FusionAhrsSettings settings = {
+            .convention = FusionConventionNwu,
+            .gain = 0.5f,
+            .gyroscopeRange = 2000.0f, /* gyroscope range in degrees/s */
+            .accelerationRejection = 10.0f,
+            .recoveryTriggerPeriod = 3 * 500, 
+    };
+    FusionAhrsSetSettings(&ahrs, &settings);
+	FusionOffsetInitialise(&this->fusion_temp.fusionOffset , 500) ;
+	}
+	
+  float local_g ; //当地重力加速度数值
+  
+  // Fusion_AHRS输出欧拉角
+  struct Fusion_Angle 
+  {
+>>>>>>> Stashed changes
 	float yaw ;
 	float pitch ;
 	float roll ;
 	  
+<<<<<<< Updated upstream
 	}FusionAngle;
 
 	struct fusion_temp
 	{
+=======
+  }FusionAngle;
+  
+  struct fusion_temp
+  {
+>>>>>>> Stashed changes
 	  float lastyaw ;
 	  int roundnum ;
 	  uint8_t get_localg = 0 ;
@@ -146,11 +184,18 @@ public:
 	  FusionVector accelerometer ;
 	  FusionVector gyroscope ;
 	  uint8_t get_local_g = 0 ;
+<<<<<<< Updated upstream
 	}fusion_temp ;
 	
 	void Fusion_Init();
 	void Fusion_Update();
 	
+=======
+  }fusion_temp ;
+  
+  Cycle imu_cycle;
+  float half_T;
+>>>>>>> Stashed changes
 public:
     imu_calc();
     

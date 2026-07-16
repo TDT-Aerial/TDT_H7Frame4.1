@@ -78,7 +78,50 @@ public:
 		
 };
 
+#pragma pack(1)
+typedef union
+{
+	uint8_t data[8];
+	struct
+	{
+		uint8_t type : 4; //0x00
+		uint16_t pos : 14;
+		uint8_t speed_dir : 1;
+		uint16_t speed : 13;
+		float torque;
+	}feedback;
+}norm_feedback;
 
+typedef union
+{
+	uint8_t data[8];
+	struct
+	{
+		uint8_t type:8;
+		float torque;
+	}cmd;
+}norm_cmd;
+#pragma pack()
+class YPF_Motor : public CAN_Motor
+{
+public:
+	float max_spd = 200;
+	norm_cmd cmd;
+	norm_feedback fb;
+	int32_t round;
+	float total_angle;
+	float fb_position;
+	float fb_speed;
+	float fb_current;
+	uint32_t cmd_id;
+	YPF_Motor(CAN_Port port_, uint32_t can_id_) : CAN_Motor(port_, can_id_)
+	{
+		cmd_id = can_id_<<1|0x01;
+	}
+	void calc(uint8_t* data) override;
+	void update() override;
+	void deforceExcute() override;
+};
 
 typedef enum
 {
@@ -156,16 +199,16 @@ public:
 	
 };
 
-#define P_MIN -6.28f
-#define P_MAX 6.28f
-#define V_MIN -30.0f
-#define V_MAX 30.0f
+#define P_MIN -12.5f
+#define P_MAX 12.5f
+#define V_MIN -280.0f
+#define V_MAX 280.0f
 #define KP_MIN 0.0f
 #define KP_MAX 500.0f
 #define KD_MIN 0.0f
 #define KD_MAX 5.0f
-#define T_MIN -10.0f
-#define T_MAX 10.0f
+#define T_MIN -1.0f
+#define T_MAX 1.0f
 
 class DM_Motor : public CAN_Motor
 {
@@ -199,6 +242,8 @@ public:
         uint8_t errCode;
         float pos_rad;
         float pos_dps;
+		float pos_rad_overround;
+		int32_t round;
         float vel_rads;
         float vel_dps;
         float toq_nm;   // ���Ť��

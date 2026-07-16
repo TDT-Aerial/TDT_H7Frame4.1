@@ -276,4 +276,19 @@ ctrboard-h7_all/vision_task.o: ..\TDT_Frame\Task\src\vision_task.cpp \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdexcept \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\functional \
   C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\bit \
-  ..\TDT_Frame\Alg\inc\my_math.h
+  ..\TDT_Frame\Alg\inc\my_math.h ..\TDT_Frame\Task\inc\Board_IMU_Task.h \
+  ..\TDT_Frame\Alg\inc\filter.h ..\TDT_Frame\Task\inc\RTOS_Task.h \
+  ..\TDT_Frame\Device\inc\flash_var.h ..\TDT_Frame\Alg\inc\Line.h \
+  ..\Algorithm\inc\MahonyAHRS.h ..\TDT_Frame\Bsp\inc\files_manager.h \
+  ..\TDT_Frame\Task\inc\led_task.h ..\TDT_Frame\Alg\inc\Matrix.h \
+  ..\TDT_Frame\Alg\inc\Fusion_AHRS.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\stdbool.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\stdbool.h \
+  ..\custom\Task\inc\AGV_Task.h ..\custom\Device\inc\AK_Motor.h \
+  ..\TDT_Frame\Alg\inc\HashTable.h \
+  C:\Keil_v5\ARM\ARMCLANG\Bin\..\include\libcxx\optional \
+  ..\TDT_Frame\Bsp\inc\CAN_Msg.h ..\TDT_Frame\Alg\inc\Controller.h \
+  ..\TDT_Frame\Device\inc\PWM_Items.h ..\TDT_Frame\Alg\inc\pid.h \
+  ..\TDT_Frame\Alg\inc\Controller.h \
+  ..\TDT_Frame\Alg\inc\AdvancedPID_Controller.h \
+  ..\TDT_Frame\Alg\inc\PID_Controller.h

@@ -7,9 +7,9 @@
 #include "TimeMatch.h"
 
 
-#define VIS_RECV_BUF_LEN 31//32ros 31old
-#define VIS_SEND_BUF_LEN 26//28ros 34old
-#define VIS_OFFLINE_TIM 500000
+#define VIS_RECV_BUF_LEN 14//32ros 31old
+#define VIS_SEND_BUF_LEN 19//28ros 34old
+#define VIS_OFFLINE_TIM 1000000
 //#define VIS_RECV_BUF_LEN 12
 //#define VIS_SEND_BUF_LEN 12
 #pragma pack(1)
@@ -43,50 +43,15 @@ typedef union
     uint8_t data[VIS_SEND_BUF_LEN];
     struct
     {
-        uint8_t frameHeader;           // 0xA5
-		//uint8_t type;				//ROS 5
-                                       //  float yaw;               // 单位: 度
-                                       //  float pitch;             // 单位: 度
-                                       //  double sendTime;            // 发送信息时的时间
-        float gimbalTimeStamp[3];      ///< 陀螺仪数据
-        uint8_t enemyColor : 2;        // 0--Blue   1--error   2--Red
-        uint8_t energyBeatMode : 2;    // 0--非打符模式   1--打符模式     2--反符模式
-        uint8_t buildingShootMode : 1; // 0--非建筑击打模式    1--建筑击打模式
-        uint8_t lockCommand : 1;       // 0->1 操作手权限，击打离准心最近的机器人
-        /*****************************
-         * 兵种自定义串口区
-         ******************************/
-
-        uint8_t spinCommand : 1; // 是否是自转目标
-		//uint8_t colorVincible;		//ROS
-#ifdef SENTRY_CODE
-        uint8_t changeSpeed : 1;
-        uint8_t firegun : 1;
-        uint8_t beatEngineer : 1;
-        int16_t position;
-        float positionRecvTime;
-        float encoderYaw;
-        float recvSpeed;
-        float encoderPitch;
-        uint16_t ringHighlandRobot;
-#endif
-#ifdef MINI_HERO
-        uint8_t lob_where;
-#endif
-        /*******************************/
-        uint8_t sentryCommand : 1; // 哨兵击打模式 0
-        uint8_t sniperMode : 1;
-        uint8_t buff_type : 1; // 0
-#ifdef DOUBLE_GUN
-        uint8_t leftGun : 1;
-        uint8_t rightGun : 1;
-#endif
-        float nominalBulletSpeed; // 标称弹速，即裁判系统限制的最高弹速
-        float bulletSpeed;        // 实际弹速，即上一次发射的弹速
-        int8_t offset;            // 1是pitch,2是yaw
-//		float yaw_offset;
-//		float pitch_offset;
-        uint16_t CRC16CheckSum;
+        uint8_t header;//0x03
+		uint8_t header2;//0xfa
+		uint8_t vx[2];
+		uint8_t vy[2];
+		uint8_t ax[2];
+		uint8_t ay[2];
+		uint8_t yaw[2];
+		uint8_t timestamp[5];
+		uint16_t crc;
 		
     }vision_send_struct;
 
@@ -97,44 +62,14 @@ typedef union
     uint8_t data[VIS_RECV_BUF_LEN];
     struct
     {
-        uint8_t frameHeader; // 0xA5
-		//uint8_t type;		//ROS
-        double recvTime;     // 单位:s
-
-        float yaw;                 // 单位: 度 绝对yaw
-        float pitch;               // 单位: 度 绝对pitch
-        float distance;        // 预测目的距离，单位：cm
-        float predict_point_angle; //
-        uint8_t objID : 4;         // 操作手UI.发送击打目标
-        uint8_t no_Obj : 1;        // boolean
-        uint8_t beat : 1;          // boolean
-        uint8_t is_lock_axis : 1;
-        uint8_t unLimitedFireTime : 6;
-        uint8_t objSpining : 1;
-        uint8_t IsEnergyMode : 1;  // boolean
-        uint8_t clearInterval : 1; // 大符扇叶切换的时候清空开火间隔
-#ifdef DOUBLE_GUN
-        uint8_t bothGun : 1; // 大装甲板
-#endif
-
-        //        float pixel_X[3]={0,0,0};          //图传相机x坐标
-        //        float pixel_Y[3]={0,0,0};          //图传相机y坐标
-        //        float armorRadius[3]={0,0,0};
-        //        int pixelInPlayerNum=0;        //装甲板中心点
-
-        /*****************************
-         * 兵种自定义串口区
-         ******************************/
-#ifdef SENTRY_CODE
-        uint8_t enemyChosenType;
-        uint8_t farDistance : 1;
-        uint8_t tooFarDistance : 1;
-#endif
-        int8_t newPitchOffset;
-        int8_t newYawOffset;
-        /*******************************/
-        uint16_t CRC16CheckSum;
-		
+        uint8_t header;//0x03
+		uint8_t header2;//0xfa
+		uint8_t vx[2];
+		uint8_t vy[2];
+		uint8_t yaw[2];
+		uint8_t yaw_gyro[3];
+		uint8_t global;
+		uint16_t crc;
     }vision_recv_struct;
 
 } vision_recv_data;
@@ -169,24 +104,26 @@ public:
 	uint8_t vis_online = 0;
 public:
     vision_port() : SerialPort(
-	{460800,&huart1,vis_recv_buf,
+	{921600,&huart10,vis_recv_buf,
     vis_send_dat.data,VIS_RECV_BUF_LEN,
 	VIS_SEND_BUF_LEN,{0,0,0}}
 	, vision_dat_recv_task)
 	{
 		
-		//this->serialPort_uartId = USBID_IN_FEATURE_LIST;			
+		this->serialPort_uartId = USBID_IN_FEATURE_LIST;			
 	};
     void SerialPort_Handler(uint8_t* data, uint16_t len) override;
 	void SerialPort_Send() override;
-	
-	
+	int16_t vx_tmp, vy_tmp, yaw_tmp;
+	int32_t yaw_gyro_tmp;
+	float vis_unpack_tim;
 	float fixed_time = 0;
 	float imu_tim;
 	float tim_err;
 	float handle_tim;
 	float vis_send_yaw;
 	float vis_send_pit;
+	float vis_send_roll;
 	
 	
 	void vis_online_check();
